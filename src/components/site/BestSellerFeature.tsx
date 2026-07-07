@@ -1,4 +1,7 @@
 import feature from "@/assets/feature-bestseller.jpg";
+import { useCart } from "@/lib/cart";
+
+
 
 export function BestSellerFeature() {
   return (
