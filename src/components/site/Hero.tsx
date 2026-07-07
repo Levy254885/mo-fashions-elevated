@@ -1,4 +1,5 @@
 import hero from "@/assets/hero-main.jpg";
+import { Link } from "@tanstack/react-router";
 
 export function Hero() {
   return (
@@ -12,12 +13,12 @@ export function Hero() {
           width={1600}
           height={1808}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
-        <div className="absolute inset-0 flex flex-col justify-end items-center text-center px-6 pb-14 md:pb-20">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/10" />
+        <div className="absolute inset-0 flex flex-col justify-end items-center text-center px-6 pb-14 md:pb-24">
           <p className="eyebrow text-white/90 mb-4 fade-up">
             The Signature Edit · SS26
           </p>
-          <h1 className="font-serif text-white text-[2.75rem] leading-[1.02] md:text-7xl lg:text-8xl max-w-4xl fade-up">
+          <h1 className="font-serif text-white leading-[1.02] fade-up text-[2.5rem] sm:text-5xl md:text-6xl lg:text-7xl max-w-[18ch] mx-auto">
             Shape Your <em className="italic text-gold">Confidence.</em>
           </h1>
           <p className="mt-5 text-white/85 max-w-md text-sm md:text-base fade-up">
@@ -26,6 +27,9 @@ export function Hero() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 fade-up">
             <a href="#shop" className="btn-luxe-light">Shop the Edit</a>
+            <Link to="/cart" className="btn-luxe-outline text-white border-white hover:bg-white hover:text-ink">
+              View Bag
+            </Link>
           </div>
         </div>
       </div>
