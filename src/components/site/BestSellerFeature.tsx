@@ -31,11 +31,14 @@ export function BestSellerFeature() {
               seams, and a fit that feels like nothing at all.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#" className="btn-luxe-light">Shop the Bodysuit</a>
-              <a href="#" className="btn-luxe-outline text-white border-white hover:bg-white hover:text-ink">
+              <button onClick={() => add("signature-bodysuit")} className="btn-luxe-light">
+                Add to Bag · KSh 4,499
+              </button>
+              <a href="#shop" className="btn-luxe-outline text-white border-white hover:bg-white hover:text-ink">
                 Explore Best Sellers
               </a>
             </div>
+
             <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/15 pt-8">
               <Stat n="4.9★" l="12,400 reviews" />
               <Stat n="8" l="Skin-matched shades" />
