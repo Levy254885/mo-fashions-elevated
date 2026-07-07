@@ -4,6 +4,8 @@ import { useCart } from "@/lib/cart";
 
 
 export function BestSellerFeature() {
+  const { add } = useCart();
+
   return (
     <section className="bg-ink text-white">
       <div className="grid md:grid-cols-2 items-stretch">
