@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   return (
-    <div className="min-h-screen bg-background">
+    <>
       <AnnouncementBar />
       <Header />
       <main>
@@ -48,6 +48,6 @@ function Index() {
       </main>
       <Footer />
       <WhatsAppFab />
-    </div>
+    </>
   );
 }
