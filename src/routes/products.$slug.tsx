@@ -121,7 +121,7 @@ function ProductPage() {
             {/* Gallery */}
             <div className="grid grid-cols-[80px_1fr] gap-3 md:gap-4">
               <div className="flex flex-col gap-2">
-                {gallery.map((img, idx) => (
+                {gallery.map((img: string, idx: number) => (
                   <button
                     key={idx}
                     onClick={() => setActiveImg(idx)}
@@ -170,7 +170,7 @@ function ProductPage() {
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((s) => (
+                  {product.sizes.map((s: string) => (
                     <button
                       key={s}
                       onClick={() => setSize(s)}
@@ -226,7 +226,7 @@ function ProductPage() {
               <section className="mt-8">
                 <h2 className="eyebrow mb-3">Features</h2>
                 <ul className="space-y-2">
-                  {product.features.map((f) => (
+                  {product.features.map((f: string) => (
                     <li key={f} className="flex items-start gap-2 text-sm">
                       <Check className="h-4 w-4 text-gold shrink-0 mt-0.5" />
                       <span>{f}</span>

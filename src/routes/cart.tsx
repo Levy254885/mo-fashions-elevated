@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Minus, Plus, Trash2, ArrowLeft } from "lucide-react";
+import { useState } from "react";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
+import { DeliveryEstimator } from "@/components/site/DeliveryEstimator";
+import { MpesaLogo } from "@/components/site/MpesaBadge";
 import { useCart, fmtKsh } from "@/lib/cart";
+import { countyNames, getCounty } from "@/lib/counties";
 
 export const Route = createFileRoute("/cart")({
   component: CartPage,
@@ -18,7 +22,9 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const { detailed, subtotal, setQty, remove, count } = useCart();
-  const shipping = subtotal >= 5000 || subtotal === 0 ? 0 : 300;
+  const [county, setCounty] = useState("Nairobi");
+  const countyFee = getCounty(county).fee;
+  const shipping = subtotal >= 5000 || subtotal === 0 ? 0 : countyFee;
   const total = subtotal + shipping;
 
   return (

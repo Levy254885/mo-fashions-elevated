@@ -75,7 +75,7 @@ function ShopPage() {
   }, [q, category, sort]);
 
   const setParam = (k: "q" | "category" | "sort", v: string) =>
-    navigate({ search: (prev) => ({ ...prev, [k]: v }) });
+    navigate({ search: (prev: { q: string; category: string; sort: string }) => ({ ...prev, [k]: v }) });
 
   const clearAll = () =>
     navigate({ search: { q: "", category: "", sort: "featured" } });
