@@ -144,13 +144,17 @@ ${lines}
                   </Field>
                   <Field label="County" required>
                     <select required value={form.county} onChange={update("county")} className={inputCls}>
-                      {counties.map((c) => <option key={c}>{c}</option>)}
+                      {countyNames.map((c: string) => <option key={c}>{c}</option>)}
                     </select>
                   </Field>
                 </div>
                 <Field label="Delivery notes (optional)">
                   <textarea rows={3} value={form.notes} onChange={update("notes")} className={inputCls} placeholder="Landmarks, best delivery time…" />
                 </Field>
+              </Section>
+
+              <Section title="Delivery estimate">
+                <DeliveryEstimator county={form.county} subtotal={subtotal} />
               </Section>
 
               <Section title="Payment">
@@ -161,6 +165,7 @@ ${lines}
                     title="M-Pesa"
                     desc={`Pay to Till ${TILL} — MO Fashions Kenya. We confirm before dispatch.`}
                     badge="Recommended"
+                    logo={<MpesaLogo className="h-9" />}
                   />
                   <PayOption
                     active={payment === "cod"}
@@ -193,9 +198,12 @@ ${lines}
               </div>
               <dl className="space-y-2 text-sm border-t border-border pt-4">
                 <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{fmtKsh(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Shipping</dt><dd>{shipping === 0 ? "Free" : fmtKsh(shipping)}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Shipping to {form.county}</dt><dd>{shipping === 0 ? "Free" : fmtKsh(shipping)}</dd></div>
                 <div className="flex justify-between font-medium text-base border-t border-border pt-3 mt-2"><dt>Total</dt><dd>{fmtKsh(total)}</dd></div>
               </dl>
+              <p className="text-[0.7rem] text-muted-foreground mt-3">
+                Estimated arrival to {form.county}: <span className="font-medium text-ink">{est.range}</span>
+              </p>
               <button type="submit" disabled={submitting} className="btn-luxe w-full mt-6 disabled:opacity-60">
                 {submitting ? "Placing order…" : `Place Order · ${fmtKsh(total)}`}
               </button>
