@@ -4,7 +4,10 @@ import { useState, type FormEvent } from "react";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { DeliveryEstimator } from "@/components/site/DeliveryEstimator";
+import { MpesaLogo } from "@/components/site/MpesaBadge";
 import { useCart, fmtKsh } from "@/lib/cart";
+import { countyNames, getCounty, estimateDelivery } from "@/lib/counties";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -15,11 +18,6 @@ export const Route = createFileRoute("/checkout")({
     ],
   }),
 });
-
-const counties = [
-  "Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Kiambu", "Machakos",
-  "Nyeri", "Meru", "Thika", "Kakamega", "Kisii", "Naivasha", "Malindi", "Other",
-];
 
 const WA_NUMBER = "254700000000"; // placeholder — replace with real MO Fashions WhatsApp
 const TILL = "902931";
@@ -33,8 +31,10 @@ function CheckoutPage() {
     firstName: "", lastName: "", email: "", phone: "",
     address: "", city: "", county: "Nairobi", notes: "",
   });
-  const shipping = subtotal >= 5000 ? 0 : 300;
+  const countyFee = getCounty(form.county).fee;
+  const shipping = subtotal >= 5000 ? 0 : countyFee;
   const total = subtotal + shipping;
+  const est = estimateDelivery(form.county);
 
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -144,13 +144,17 @@ ${lines}
                   </Field>
                   <Field label="County" required>
                     <select required value={form.county} onChange={update("county")} className={inputCls}>
-                      {counties.map((c) => <option key={c}>{c}</option>)}
+                      {countyNames.map((c: string) => <option key={c}>{c}</option>)}
                     </select>
                   </Field>
                 </div>
                 <Field label="Delivery notes (optional)">
                   <textarea rows={3} value={form.notes} onChange={update("notes")} className={inputCls} placeholder="Landmarks, best delivery time…" />
                 </Field>
+              </Section>
+
+              <Section title="Delivery estimate">
+                <DeliveryEstimator county={form.county} subtotal={subtotal} />
               </Section>
 
               <Section title="Payment">
@@ -161,6 +165,7 @@ ${lines}
                     title="M-Pesa"
                     desc={`Pay to Till ${TILL} — MO Fashions Kenya. We confirm before dispatch.`}
                     badge="Recommended"
+                    logo={<MpesaLogo className="h-9" />}
                   />
                   <PayOption
                     active={payment === "cod"}
@@ -193,9 +198,12 @@ ${lines}
               </div>
               <dl className="space-y-2 text-sm border-t border-border pt-4">
                 <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{fmtKsh(subtotal)}</dd></div>
-                <div className="flex justify-between"><dt className="text-muted-foreground">Shipping</dt><dd>{shipping === 0 ? "Free" : fmtKsh(shipping)}</dd></div>
+                <div className="flex justify-between"><dt className="text-muted-foreground">Shipping to {form.county}</dt><dd>{shipping === 0 ? "Free" : fmtKsh(shipping)}</dd></div>
                 <div className="flex justify-between font-medium text-base border-t border-border pt-3 mt-2"><dt>Total</dt><dd>{fmtKsh(total)}</dd></div>
               </dl>
+              <p className="text-[0.7rem] text-muted-foreground mt-3">
+                Estimated arrival to {form.county}: <span className="font-medium text-ink">{est.range}</span>
+              </p>
               <button type="submit" disabled={submitting} className="btn-luxe w-full mt-6 disabled:opacity-60">
                 {submitting ? "Placing order…" : `Place Order · ${fmtKsh(total)}`}
               </button>
@@ -235,8 +243,8 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function PayOption({ active, onClick, title, desc, badge }: {
-  active: boolean; onClick: () => void; title: string; desc: string; badge?: string;
+function PayOption({ active, onClick, title, desc, badge, logo }: {
+  active: boolean; onClick: () => void; title: string; desc: string; badge?: string; logo?: React.ReactNode;
 }) {
   return (
     <button
@@ -250,14 +258,15 @@ function PayOption({ active, onClick, title, desc, badge }: {
         <div className={`mt-0.5 h-4 w-4 rounded-full border-2 grid place-items-center shrink-0 ${active ? "border-ink" : "border-muted-foreground"}`}>
           {active && <div className="h-2 w-2 rounded-full bg-ink" />}
         </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
+        {logo && <div className="shrink-0">{logo}</div>}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
             <p className="font-medium text-sm">{title}</p>
             {badge && <span className="text-[0.6rem] tracking-[0.18em] uppercase bg-gold/20 text-ink px-2 py-0.5">{badge}</span>}
           </div>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{desc}</p>
         </div>
-        {active && <Check className="h-4 w-4 text-ink" />}
+        {active && <Check className="h-4 w-4 text-ink shrink-0" />}
       </div>
     </button>
   );

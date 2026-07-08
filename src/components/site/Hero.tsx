@@ -4,17 +4,17 @@ import { Link } from "@tanstack/react-router";
 export function Hero() {
   return (
     <section className="relative w-full overflow-hidden bg-beige">
-      <div className="relative h-[86vh] min-h-[560px] md:h-[92vh] w-full">
+      <div className="relative h-[78vh] min-h-[520px] md:h-[78vh] md:min-h-[640px] lg:h-[86vh] w-full">
         <img
           src={hero}
           alt="MO Fashions Kenya — Shape Your Confidence"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[center_20%] md:object-[center_30%]"
           fetchPriority="high"
           width={1600}
           height={1808}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/10" />
-        <div className="absolute inset-0 flex flex-col justify-end items-center text-center px-6 pb-14 md:pb-24">
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/25 to-black/15" />
+        <div className="absolute inset-0 flex flex-col justify-end items-center text-center px-6 pb-14 md:pb-20">
           <p className="eyebrow text-white/90 mb-4 fade-up">
             The Signature Edit · SS26
           </p>
@@ -26,8 +26,11 @@ export function Hero() {
             crafted in cloud-soft fabrics.
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 fade-up">
-            <a href="#shop" className="btn-luxe-light">Shop the Edit</a>
-            <Link to="/cart" className="btn-luxe-outline text-white border-white hover:bg-white hover:text-ink">
+            <Link to="/shop" className="btn-luxe-light">Shop the Edit</Link>
+            <Link
+              to="/cart"
+              className="btn-luxe-outline text-white border-white hover:bg-white hover:text-ink"
+            >
               View Bag
             </Link>
           </div>
