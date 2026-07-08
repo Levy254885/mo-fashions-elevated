@@ -243,8 +243,8 @@ function Field({ label, required, children }: { label: string; required?: boolea
   );
 }
 
-function PayOption({ active, onClick, title, desc, badge }: {
-  active: boolean; onClick: () => void; title: string; desc: string; badge?: string;
+function PayOption({ active, onClick, title, desc, badge, logo }: {
+  active: boolean; onClick: () => void; title: string; desc: string; badge?: string; logo?: React.ReactNode;
 }) {
   return (
     <button
@@ -258,14 +258,15 @@ function PayOption({ active, onClick, title, desc, badge }: {
         <div className={`mt-0.5 h-4 w-4 rounded-full border-2 grid place-items-center shrink-0 ${active ? "border-ink" : "border-muted-foreground"}`}>
           {active && <div className="h-2 w-2 rounded-full bg-ink" />}
         </div>
-        <div className="flex-1">
-          <div className="flex items-center gap-2">
+        {logo && <div className="shrink-0">{logo}</div>}
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
             <p className="font-medium text-sm">{title}</p>
             {badge && <span className="text-[0.6rem] tracking-[0.18em] uppercase bg-gold/20 text-ink px-2 py-0.5">{badge}</span>}
           </div>
           <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{desc}</p>
         </div>
-        {active && <Check className="h-4 w-4 text-ink" />}
+        {active && <Check className="h-4 w-4 text-ink shrink-0" />}
       </div>
     </button>
   );
