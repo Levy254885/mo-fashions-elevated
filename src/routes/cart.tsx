@@ -107,33 +107,53 @@ function CartPage() {
                 ))}
               </div>
 
-              <aside className="lg:sticky lg:top-28 h-fit border border-border p-6 md:p-8 bg-beige/40">
-                <h2 className="eyebrow mb-6">Order Summary</h2>
-                <dl className="space-y-3 text-sm">
-                  <div className="flex justify-between">
-                    <dt className="text-muted-foreground">Subtotal</dt>
-                    <dd>{fmtKsh(subtotal)}</dd>
+              <aside className="lg:sticky lg:top-28 h-fit space-y-5">
+                <div className="border border-border p-6 md:p-8 bg-beige/40">
+                  <h2 className="eyebrow mb-5">Deliver to</h2>
+                  <select
+                    value={county}
+                    onChange={(e) => setCounty(e.target.value)}
+                    className="w-full h-11 px-3 bg-background border border-border text-sm focus:outline-none focus:border-ink transition-colors mb-4"
+                  >
+                    {countyNames.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                  <DeliveryEstimator county={county} subtotal={subtotal} compact />
+                </div>
+
+                <div className="border border-border p-6 md:p-8 bg-beige/40">
+                  <h2 className="eyebrow mb-6">Order Summary</h2>
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Subtotal</dt>
+                      <dd>{fmtKsh(subtotal)}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Shipping to {county}</dt>
+                      <dd>{shipping === 0 ? "Free" : fmtKsh(shipping)}</dd>
+                    </div>
+                    {subtotal > 0 && subtotal < 5000 && (
+                      <p className="text-xs text-muted-foreground">
+                        Add {fmtKsh(5000 - subtotal)} more for free shipping.
+                      </p>
+                    )}
+                    <div className="border-t border-border pt-3 flex justify-between font-medium text-base">
+                      <dt>Total</dt>
+                      <dd>{fmtKsh(total)}</dd>
+                    </div>
+                  </dl>
+                  <Link to="/checkout" className="btn-luxe w-full mt-6">
+                    Checkout
+                  </Link>
+                  <div className="mt-4 flex items-center justify-center gap-2 text-[0.7rem] text-muted-foreground">
+                    <MpesaLogo className="h-5" />
+                    <span>
+                      Pay with M-Pesa Till{" "}
+                      <span className="font-medium text-ink">902931</span>
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-muted-foreground">Shipping</dt>
-                    <dd>{shipping === 0 ? "Free" : fmtKsh(shipping)}</dd>
-                  </div>
-                  {subtotal > 0 && subtotal < 5000 && (
-                    <p className="text-xs text-muted-foreground">
-                      Add {fmtKsh(5000 - subtotal)} more for free shipping.
-                    </p>
-                  )}
-                  <div className="border-t border-border pt-3 flex justify-between font-medium text-base">
-                    <dt>Total</dt>
-                    <dd>{fmtKsh(total)}</dd>
-                  </div>
-                </dl>
-                <Link to="/checkout" className="btn-luxe w-full mt-6">
-                  Checkout
-                </Link>
-                <p className="mt-4 text-[0.7rem] text-muted-foreground text-center">
-                  Pay with M-Pesa Till <span className="font-medium text-ink">902931</span>
-                </p>
+                </div>
               </aside>
             </div>
           )}

@@ -4,7 +4,10 @@ import { useState, type FormEvent } from "react";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { DeliveryEstimator } from "@/components/site/DeliveryEstimator";
+import { MpesaLogo } from "@/components/site/MpesaBadge";
 import { useCart, fmtKsh } from "@/lib/cart";
+import { countyNames, getCounty, estimateDelivery } from "@/lib/counties";
 
 export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
@@ -15,11 +18,6 @@ export const Route = createFileRoute("/checkout")({
     ],
   }),
 });
-
-const counties = [
-  "Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret", "Kiambu", "Machakos",
-  "Nyeri", "Meru", "Thika", "Kakamega", "Kisii", "Naivasha", "Malindi", "Other",
-];
 
 const WA_NUMBER = "254700000000"; // placeholder — replace with real MO Fashions WhatsApp
 const TILL = "902931";
@@ -33,8 +31,10 @@ function CheckoutPage() {
     firstName: "", lastName: "", email: "", phone: "",
     address: "", city: "", county: "Nairobi", notes: "",
   });
-  const shipping = subtotal >= 5000 ? 0 : 300;
+  const countyFee = getCounty(form.county).fee;
+  const shipping = subtotal >= 5000 ? 0 : countyFee;
   const total = subtotal + shipping;
+  const est = estimateDelivery(form.county);
 
   const update = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
