@@ -12,6 +12,7 @@ export const Route = createFileRoute("/order/success")({
     meta: [
       { title: "Order Received — MO Fashions Kenya" },
       { name: "description", content: "Thanks for shopping with MO Fashions Kenya." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
 });

@@ -87,7 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Shape Your Confidence. Kenya's premium destination for shapewear, waist trainers, bras and activewear. M-Pesa checkout, nationwide delivery.",
       },
       { name: "author", content: "MO Fashions Kenya" },
+      { name: "theme-color", content: "#0f0f0f" },
+      { property: "og:site_name", content: "MO Fashions Kenya" },
+      { property: "og:type", content: "website" },
+      { property: "og:locale", content: "en_KE" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@mofashionskenya" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -97,6 +102,48 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "MO Fashions Kenya",
+          url: "/",
+          logo: "/favicon.ico",
+          description:
+            "Premium shapewear, waist trainers, bras and activewear crafted for every curve. Based in Nairobi, Kenya.",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Sawa Mall, Moi Avenue",
+            addressLocality: "Nairobi",
+            addressCountry: "KE",
+          },
+          contactPoint: {
+            "@type": "ContactPoint",
+            telephone: "+254725774398",
+            contactType: "Customer Service",
+            areaServed: "KE",
+            availableLanguage: ["English", "Swahili"],
+          },
+          sameAs: ["https://wa.me/254725774398"],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "MO Fashions Kenya",
+          url: "/",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "/shop?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        }),
       },
     ],
   }),

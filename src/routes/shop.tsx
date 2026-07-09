@@ -32,8 +32,11 @@ export const Route = createFileRoute("/shop")({
         property: "og:description",
         content: "Premium shapewear, bras and activewear for every curve.",
       },
-      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/shop" },
+      { name: "twitter:title", content: "Shop — MO Fashions Kenya" },
+      { name: "twitter:description", content: "Premium shapewear, bras and activewear for every curve." },
     ],
+    links: [{ rel: "canonical", href: "/shop" }],
   }),
 });
 

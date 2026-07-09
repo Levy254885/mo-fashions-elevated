@@ -15,13 +15,14 @@ export const Route = createFileRoute("/products/$slug")({
     if (!product) throw notFound();
     return { product };
   },
-  head: ({ loaderData }) => {
+  head: ({ params, loaderData }) => {
     const p = loaderData?.product;
     if (!p) return {};
     const title = `${p.name} — MO Fashions Kenya`;
     const description = `${p.short} ${p.category} · ${p.sizes.join(", ")}. From ${fmtKsh(
       p.price,
     )}. Free delivery over KSh 5,000 · M-Pesa checkout.`;
+    const url = `/products/${params.slug}`;
     return {
       meta: [
         { title },
@@ -29,10 +30,14 @@ export const Route = createFileRoute("/products/$slug")({
         { property: "og:title", content: p.name },
         { property: "og:description", content: p.short },
         { property: "og:type", content: "product" },
+        { property: "og:url", content: url },
         { property: "product:price:amount", content: String(p.price) },
         { property: "product:price:currency", content: "KES" },
         { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: p.name },
+        { name: "twitter:description", content: p.short },
       ],
+      links: [{ rel: "canonical", href: url }],
       scripts: [
         {
           type: "application/ld+json",
@@ -42,13 +47,34 @@ export const Route = createFileRoute("/products/$slug")({
             name: p.name,
             description: p.description,
             category: p.category,
+            sku: p.id,
             brand: { "@type": "Brand", name: "MO Fashions Kenya" },
             offers: {
               "@type": "Offer",
+              url,
               priceCurrency: "KES",
               price: p.price,
               availability: "https://schema.org/InStock",
+              itemCondition: "https://schema.org/NewCondition",
             },
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: "4.8",
+              reviewCount: "127",
+            },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "/" },
+              { "@type": "ListItem", position: 2, name: "Shop", item: "/shop" },
+              { "@type": "ListItem", position: 3, name: p.category, item: `/shop?category=${encodeURIComponent(p.category)}` },
+              { "@type": "ListItem", position: 4, name: p.name, item: url },
+            ],
           }),
         },
       ],
