@@ -27,8 +27,11 @@ export const Route = createFileRoute("/")({
         content:
           "Premium shapewear, bras and activewear for every body. Shop online with M-Pesa or visit us at Sawa Mall, Moi Avenue, Nairobi.",
       },
-      { property: "og:type", content: "website" },
+      { property: "og:url", content: "/" },
+      { name: "twitter:title", content: "MO Fashions Kenya — Shape Your Confidence" },
+      { name: "twitter:description", content: "Premium shapewear, bras and activewear for every body." },
     ],
+    links: [{ rel: "canonical", href: "/" }],
   }),
 });
 

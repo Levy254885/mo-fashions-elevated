@@ -15,6 +15,7 @@ export const Route = createFileRoute("/checkout")({
     meta: [
       { title: "Checkout — MO Fashions Kenya" },
       { name: "description", content: "Secure checkout with M-Pesa. Nationwide delivery across Kenya." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
 });

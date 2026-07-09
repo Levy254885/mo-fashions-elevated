@@ -16,6 +16,7 @@ export const Route = createFileRoute("/cart")({
     meta: [
       { title: "Your Bag — MO Fashions Kenya" },
       { name: "description", content: "Review your MO Fashions Kenya bag and checkout with M-Pesa." },
+      { name: "robots", content: "noindex, nofollow" },
     ],
   }),
 });
