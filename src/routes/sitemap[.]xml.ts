@@ -21,18 +21,16 @@ export const Route = createFileRoute("/sitemap.xml")({
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0", lastmod: today },
           { path: "/shop", changefreq: "daily", priority: "0.9", lastmod: today },
-          ...categories.map((c) => ({
-            path: `/shop?category=${encodeURIComponent(c)}`,
-            changefreq: "weekly" as const,
-            priority: "0.8",
-            lastmod: today,
-          })),
-          ...products.map((p) => ({
-            path: `/products/${p.id}`,
-            changefreq: "weekly" as const,
-            priority: "0.7",
-            lastmod: today,
-          })),
+          { path: "/about", changefreq: "monthly", priority: "0.5", lastmod: today },
+          { path: "/contact", changefreq: "monthly", priority: "0.5", lastmod: today },
+          { path: "/size-guide", changefreq: "monthly", priority: "0.5", lastmod: today },
+          { path: "/shipping", changefreq: "monthly", priority: "0.5", lastmod: today },
+          { path: "/returns", changefreq: "monthly", priority: "0.4", lastmod: today },
+          { path: "/faq", changefreq: "monthly", priority: "0.5", lastmod: today },
+          { path: "/privacy", changefreq: "yearly", priority: "0.2", lastmod: today },
+          { path: "/terms", changefreq: "yearly", priority: "0.2", lastmod: today },
+          ...categories.map((c) => ({ path: `/shop?category=${encodeURIComponent(c)}`, changefreq: "weekly" as const, priority: "0.8", lastmod: today })),
+          ...products.map((p) => ({ path: `/products/${p.id}`, changefreq: "weekly" as const, priority: "0.7", lastmod: today })),
         ];
 
         const urls = entries.map((e) =>

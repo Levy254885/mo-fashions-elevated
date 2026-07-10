@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Instagram, Facebook, Twitter, MessageCircle, MapPin, Clock, Phone } from "lucide-react";
 
 export function Footer() {
@@ -14,50 +15,39 @@ export function Footer() {
             </p>
             <div className="mt-6 flex gap-3">
               {[Instagram, Facebook, Twitter, MessageCircle].map((I, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  aria-label="Social"
-                  className="h-9 w-9 border border-white/20 flex items-center justify-center hover:border-gold hover:text-gold transition-colors"
-                >
+                <a key={i} href="#" aria-label="Social"
+                  className="h-9 w-9 border border-white/20 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
                   <I className="h-4 w-4" />
                 </a>
               ))}
             </div>
           </div>
 
-          <Column
-            title="Shop"
-            links={["Shapewear", "Activewear", "Bras", "Plus Size", "New Arrivals", "Sale"]}
-          />
-          <Column
-            title="Help"
-            links={["Size Guide", "Shipping & Delivery", "Returns & Exchanges", "Track Order", "FAQs", "Contact"]}
-          />
+          <Column title="Shop" links={[
+            { label: "Shop All", to: "/shop" },
+            { label: "Shapewear", to: "/shop", search: { q: "", category: "Shapewear", sort: "featured" } },
+            { label: "Activewear", to: "/shop", search: { q: "", category: "Activewear", sort: "featured" } },
+            { label: "Bras", to: "/shop", search: { q: "", category: "Bras", sort: "featured" } },
+            { label: "Plus Size", to: "/shop", search: { q: "", category: "Plus Size", sort: "featured" } },
+            { label: "Waist Trainers", to: "/shop", search: { q: "", category: "Waist Trainers", sort: "featured" } },
+          ]} />
+
+          <Column title="Help" links={[
+            { label: "Size Guide", to: "/size-guide" },
+            { label: "Shipping & Delivery", to: "/shipping" },
+            { label: "Returns & Exchanges", to: "/returns" },
+            { label: "FAQs", to: "/faq" },
+            { label: "Contact", to: "/contact" },
+            { label: "About", to: "/about" },
+          ]} />
 
           <div>
-            <h4 className="text-[0.72rem] tracking-[0.22em] uppercase text-white font-semibold mb-5">
-              Visit / Contact
-            </h4>
+            <h4 className="text-[0.72rem] tracking-[0.22em] uppercase text-white font-semibold mb-5">Visit / Contact</h4>
             <ul className="space-y-4 text-sm">
-              <li className="flex gap-3">
-                <MapPin className="h-4 w-4 mt-0.5 text-gold shrink-0" />
-                <span>Sawa Mall, Shop G24<br />Moi Avenue, Nairobi CBD</span>
-              </li>
-              <li className="flex gap-3">
-                <Clock className="h-4 w-4 mt-0.5 text-gold shrink-0" />
-                <span>Mon–Sat · 9:00 AM – 7:30 PM</span>
-              </li>
-              <li className="flex gap-3">
-                <Phone className="h-4 w-4 mt-0.5 text-gold shrink-0" />
-                <a href="https://wa.me/254725774398" className="hover:text-gold">
-                  WhatsApp +254 725 774 398
-                </a>
-              </li>
-              <li className="flex gap-3">
-                <span className="h-4 w-4 mt-0.5 text-gold shrink-0 text-xs font-bold">M</span>
-                <span>M-Pesa Till <span className="text-white font-semibold">902931</span></span>
-              </li>
+              <li className="flex gap-3"><MapPin className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>Sawa Mall, Shop G24<br />Moi Avenue, Nairobi CBD</span></li>
+              <li className="flex gap-3"><Clock className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>Mon–Sat · 9:00 AM – 7:30 PM</span></li>
+              <li className="flex gap-3"><Phone className="h-4 w-4 mt-0.5 text-gold shrink-0" /><a href="https://wa.me/254725774398" className="hover:text-gold">WhatsApp +254 725 774 398</a></li>
+              <li className="flex gap-3"><span className="h-4 w-4 mt-0.5 text-gold shrink-0 text-xs font-bold">M</span><span>M-Pesa Till <span className="text-white font-semibold">902931</span></span></li>
             </ul>
           </div>
         </div>
@@ -65,9 +55,9 @@ export function Footer() {
         <div className="mt-14 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-white/50">
           <p>© {new Date().getFullYear()} MO Fashions Kenya. All rights reserved.</p>
           <div className="flex gap-6">
-            <a href="#" className="hover:text-white">Privacy</a>
-            <a href="#" className="hover:text-white">Terms</a>
-            <a href="#" className="hover:text-white">Accessibility</a>
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/terms" className="hover:text-white">Terms</Link>
+            <Link to="/faq" className="hover:text-white">FAQ</Link>
           </div>
         </div>
       </div>
@@ -75,16 +65,19 @@ export function Footer() {
   );
 }
 
-function Column({ title, links }: { title: string; links: string[] }) {
+type LinkItem = { label: string; to: string; search?: Record<string, string> };
+function Column({ title, links }: { title: string; links: LinkItem[] }) {
   return (
     <div>
-      <h4 className="text-[0.72rem] tracking-[0.22em] uppercase text-white font-semibold mb-5">
-        {title}
-      </h4>
+      <h4 className="text-[0.72rem] tracking-[0.22em] uppercase text-white font-semibold mb-5">{title}</h4>
       <ul className="space-y-3 text-sm">
         {links.map((l) => (
-          <li key={l}>
-            <a href="#" className="hover:text-gold transition-colors">{l}</a>
+          <li key={l.label}>
+            {l.search ? (
+              <Link to={l.to} search={l.search as never} className="hover:text-gold transition-colors">{l.label}</Link>
+            ) : (
+              <Link to={l.to} className="hover:text-gold transition-colors">{l.label}</Link>
+            )}
           </li>
         ))}
       </ul>
