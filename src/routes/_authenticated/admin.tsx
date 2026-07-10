@@ -40,7 +40,7 @@ function AdminPage() {
       if (!user) { nav({ to: "/auth" }); return; }
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
       if (!roles?.some((r) => r.role === "admin")) { nav({ to: "/account" }); return; }
-      try { setOrders(await fetchOrders() as Order[]); } catch {}
+      try { setOrders((await fetchOrders()) as unknown as Order[]); } catch {}
       setChecking(false);
     })();
   }, [nav, fetchOrders]);
@@ -61,7 +61,7 @@ function AdminPage() {
   }, [orders]);
 
   async function update(id: string, patch: Partial<{ fulfillment_status: string; payment_status: string }>) {
-    await updateFn({ data: { id, ...patch } as Parameters<typeof updateFn>[0]["data"] });
+    await updateFn({ data: { id, ...patch } } as Parameters<typeof updateFn>[0]);
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } as Order : o)));
   }
 

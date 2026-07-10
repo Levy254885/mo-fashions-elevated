@@ -109,7 +109,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     });
     if (!isAdmin) throw new Error("Forbidden");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const patch: Record<string, string> = {};
+    const patch: { fulfillment_status?: string; payment_status?: string } = {};
     if (data.fulfillment_status) patch.fulfillment_status = data.fulfillment_status;
     if (data.payment_status) patch.payment_status = data.payment_status;
     const { error } = await supabaseAdmin.from("orders").update(patch).eq("id", data.id);
