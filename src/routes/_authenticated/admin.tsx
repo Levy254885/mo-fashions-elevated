@@ -25,12 +25,30 @@ type Order = {
 const FULFILL = ["new","confirmed","packed","dispatched","delivered","cancelled"] as const;
 const PAYMENT = ["pending","paid","failed","cod_pending","refunded"] as const;
 
+const PAGE_SIZE = 20;
+
+function toCsv(rows: Order[]) {
+  const headers = ["order_number","created_at","customer_name","customer_phone","customer_email","address","city","county","items","subtotal","shipping","total","payment_method","payment_status","mpesa_receipt","fulfillment_status","notes"];
+  const esc = (v: unknown) => {
+    const s = v == null ? "" : String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const lines = [headers.join(",")];
+  for (const o of rows) {
+    const items = o.items.map((i) => `${i.qty}x ${i.name}${i.size ? ` (${i.size})` : ""}`).join(" | ");
+    lines.push([o.order_number,o.created_at,o.customer_name,o.customer_phone,o.customer_email ?? "",o.address,o.city,o.county,items,o.subtotal,o.shipping,o.total,o.payment_method,o.payment_status,o.mpesa_receipt ?? "",o.fulfillment_status,o.notes ?? ""].map(esc).join(","));
+  }
+  return lines.join("\n");
+}
+
 function AdminPage() {
   const nav = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
   const [checking, setChecking] = useState(true);
   const [filter, setFilter] = useState<string>("all");
+  const [payFilter, setPayFilter] = useState<string>("all");
   const [q, setQ] = useState("");
+  const [page, setPage] = useState(1);
   const fetchOrders = useServerFn(listOrders);
   const updateFn = useServerFn(updateOrderStatus);
 
@@ -49,9 +67,16 @@ function AdminPage() {
     const query = q.trim().toLowerCase();
     return orders.filter((o) =>
       (filter === "all" || o.fulfillment_status === filter) &&
-      (!query || o.order_number.toLowerCase().includes(query) || o.customer_name.toLowerCase().includes(query) || o.customer_phone.includes(query))
+      (payFilter === "all" || o.payment_status === payFilter) &&
+      (!query || o.order_number.toLowerCase().includes(query) || o.customer_name.toLowerCase().includes(query) || o.customer_phone.includes(query) || (o.customer_email ?? "").toLowerCase().includes(query))
     );
-  }, [orders, filter, q]);
+  }, [orders, filter, payFilter, q]);
+
+  useEffect(() => { setPage(1); }, [filter, payFilter, q]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = useMemo(() => filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE), [filtered, currentPage]);
 
   const stats = useMemo(() => {
     const total = orders.reduce((s, o) => s + o.total, 0);
@@ -63,6 +88,16 @@ function AdminPage() {
   async function update(id: string, patch: Partial<{ fulfillment_status: string; payment_status: string }>) {
     await updateFn({ data: { id, ...patch } } as Parameters<typeof updateFn>[0]);
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } as Order : o)));
+  }
+
+  function exportCsv(scope: "page" | "filtered" | "all") {
+    const rows = scope === "page" ? pageRows : scope === "filtered" ? filtered : orders;
+    const blob = new Blob([toCsv(rows)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `mo-orders-${scope}-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
   }
 
   if (checking) return <div className="min-h-screen grid place-items-center text-sm text-muted-foreground">Loading admin…</div>;
@@ -88,12 +123,21 @@ function AdminPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 mb-4">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order # / name / phone"
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search order # / name / phone / email"
               className="h-10 px-3 border border-border text-sm bg-background flex-1 min-w-[220px] focus:outline-none focus:border-ink" />
             <select value={filter} onChange={(e) => setFilter(e.target.value)} className="h-10 px-3 border border-border bg-background text-sm">
-              <option value="all">All statuses</option>
+              <option value="all">All fulfillment</option>
               {FULFILL.map((f) => <option key={f} value={f}>{f}</option>)}
             </select>
+            <select value={payFilter} onChange={(e) => setPayFilter(e.target.value)} className="h-10 px-3 border border-border bg-background text-sm">
+              <option value="all">All payments</option>
+              {PAYMENT.map((p) => <option key={p} value={p}>{p}</option>)}
+            </select>
+            <div className="flex items-center gap-1">
+              <button type="button" onClick={() => exportCsv("page")} className="h-10 px-3 border border-border bg-background text-xs uppercase tracking-wider hover:border-ink">CSV · Page</button>
+              <button type="button" onClick={() => exportCsv("filtered")} className="h-10 px-3 border border-border bg-background text-xs uppercase tracking-wider hover:border-ink">CSV · Filtered</button>
+              <button type="button" onClick={() => exportCsv("all")} className="h-10 px-3 border border-ink bg-ink text-white text-xs uppercase tracking-wider">CSV · All</button>
+            </div>
           </div>
 
           <div className="border border-border overflow-x-auto">
@@ -107,7 +151,7 @@ function AdminPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {filtered.map((o) => (
+                {pageRows.map((o) => (
                   <tr key={o.id} className="align-top">
                     <td className="p-3">
                       <div className="font-medium">{o.order_number}</div>
@@ -150,6 +194,23 @@ function AdminPage() {
               </tbody>
             </table>
           </div>
+
+          {filtered.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 mt-4 text-xs text-muted-foreground">
+              <div>
+                Showing <span className="text-ink font-medium">{(currentPage - 1) * PAGE_SIZE + 1}</span>–
+                <span className="text-ink font-medium">{Math.min(currentPage * PAGE_SIZE, filtered.length)}</span> of{" "}
+                <span className="text-ink font-medium">{filtered.length}</span>
+              </div>
+              <div className="flex items-center gap-1">
+                <button disabled={currentPage <= 1} onClick={() => setPage(1)} className="h-8 px-2 border border-border disabled:opacity-40 hover:border-ink">« First</button>
+                <button disabled={currentPage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="h-8 px-2 border border-border disabled:opacity-40 hover:border-ink">‹ Prev</button>
+                <span className="px-2 text-ink">Page {currentPage} / {totalPages}</span>
+                <button disabled={currentPage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="h-8 px-2 border border-border disabled:opacity-40 hover:border-ink">Next ›</button>
+                <button disabled={currentPage >= totalPages} onClick={() => setPage(totalPages)} className="h-8 px-2 border border-border disabled:opacity-40 hover:border-ink">Last »</button>
+              </div>
+            </div>
+          )}
         </div>
       </main>
       <Footer />
