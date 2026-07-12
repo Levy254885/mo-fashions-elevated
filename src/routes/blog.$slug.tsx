@@ -120,7 +120,7 @@ function BlogPost() {
           </div>
 
           <div className="mt-10 flex flex-wrap gap-2">
-            {post.tags.map((t) => (
+            {post.tags.map((t: string) => (
               <span key={t} className="text-[0.65rem] tracking-[0.18em] uppercase border border-border px-2.5 py-1">{t}</span>
             ))}
           </div>
