@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { CartDrawer } from "@/components/site/CartDrawer";
+import { WishlistProvider } from "@/lib/wishlist";
 
 
 function NotFoundComponent() {
@@ -145,6 +146,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           },
         }),
       },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          "@id": "/#business",
+          name: "MO Fashions Kenya",
+          image: "/favicon.ico",
+          telephone: "+254725774398",
+          priceRange: "KSh 999 – KSh 5,000",
+          address: {
+            "@type": "PostalAddress",
+            streetAddress: "Sawa Mall, Shop G24, Moi Avenue",
+            addressLocality: "Nairobi",
+            addressRegion: "Nairobi",
+            addressCountry: "KE",
+          },
+          openingHoursSpecification: [{
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+            opens: "09:00", closes: "19:30",
+          }],
+          paymentAccepted: ["M-Pesa","Cash","Card"],
+          areaServed: "Kenya",
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -172,11 +199,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CartProvider>
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
-        <CartDrawer />
-      </CartProvider>
+      <WishlistProvider>
+        <CartProvider>
+          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+          <Outlet />
+          <CartDrawer />
+        </CartProvider>
+      </WishlistProvider>
     </QueryClientProvider>
   );
 
