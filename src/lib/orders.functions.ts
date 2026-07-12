@@ -116,3 +116,27 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+// Public order lookup — order number + last 4 digits of phone.
+// No auth required; returns a narrow safe view only.
+export const lookupOrder = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) =>
+    z.object({
+      order_number: z.string().trim().min(3).max(40),
+      phone_last4: z.string().trim().regex(/^\d{4}$/),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: row, error } = await supabaseAdmin
+      .from("orders")
+      .select("order_number, customer_name, customer_phone, fulfillment_status, payment_status, payment_method, total, city, county, created_at, mpesa_receipt, items")
+      .eq("order_number", data.order_number)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+    if (!row.customer_phone || row.customer_phone.slice(-4) !== data.phone_last4) return null;
+    // Strip phone before returning to client
+    const { customer_phone: _drop, ...safe } = row;
+    return safe;
+  });
