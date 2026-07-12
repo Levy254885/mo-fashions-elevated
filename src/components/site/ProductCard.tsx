@@ -2,9 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { useCart, fmtKsh } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
+  const { has, toggle } = useWishlist();
+  const saved = has(product.id);
 
   return (
     <article className="group flex flex-col">
@@ -29,11 +32,12 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <button
           type="button"
-          aria-label="Add to wishlist"
-          onClick={(e) => e.preventDefault()}
+          aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
+          aria-pressed={saved}
+          onClick={(e) => { e.preventDefault(); toggle(product.id); }}
           className="absolute top-3 right-3 h-9 w-9 flex items-center justify-center bg-white/95 backdrop-blur rounded-full opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
         >
-          <Heart className="h-4 w-4" />
+          <Heart className={`h-4 w-4 transition-all ${saved ? "fill-current text-gold" : ""}`} />
         </button>
       </Link>
 
