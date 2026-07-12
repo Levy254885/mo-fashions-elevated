@@ -33,10 +33,12 @@ export function Footer() {
           ]} />
 
           <Column title="Help" links={[
+            { label: "Track Order", to: "/track" },
             { label: "Size Guide", to: "/size-guide" },
             { label: "Shipping & Delivery", to: "/shipping" },
             { label: "Returns & Exchanges", to: "/returns" },
             { label: "FAQs", to: "/faq" },
+            { label: "Journal", to: "/blog" },
             { label: "Contact", to: "/contact" },
             { label: "About", to: "/about" },
           ]} />

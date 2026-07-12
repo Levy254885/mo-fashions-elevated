@@ -3,6 +3,7 @@ import { Menu, Search, Heart, ShoppingBag, User, X } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 
 const nav: Array<{ label: string; category?: string }> = [
   { label: "Shapewear", category: "Shapewear" },
@@ -20,6 +21,7 @@ export function Header() {
   const [query, setQuery] = useState("");
   const [mounted, setMounted] = useState(false);
   const { count, setOpen: setCartOpen } = useCart();
+  const { count: wishCount } = useWishlist();
   const navigate = useNavigate();
 
   useEffect(() => setMounted(true), []);
@@ -85,9 +87,14 @@ export function Header() {
               MO<span className="text-gold">.</span>FASHIONS
             </Link>
             <div className="flex items-center gap-0">
-              <button aria-label="Wishlist" className="p-2">
-                <Heart className="h-5 w-5" />
-              </button>
+              <Link to="/wishlist" aria-label="Wishlist" className="p-2 relative">
+                <Heart className={`h-5 w-5 ${wishCount > 0 ? "fill-current text-gold" : ""}`} />
+                {wishCount > 0 && (
+                  <span className="absolute top-0 right-0 bg-gold text-gold-foreground text-[0.6rem] font-semibold rounded-full h-4 w-4 flex items-center justify-center">
+                    {wishCount}
+                  </span>
+                )}
+              </Link>
               <button
                 aria-label="Cart"
                 onClick={() => setCartOpen(true)}
@@ -144,12 +151,17 @@ export function Header() {
                 >
                   <Search className="h-[18px] w-[18px]" />
                 </button>
-                <button aria-label="Account" className="p-2 hover:text-gold transition-colors">
+                <Link to="/account" aria-label="Account" className="p-2 hover:text-gold transition-colors">
                   <User className="h-[18px] w-[18px]" />
-                </button>
-                <button aria-label="Wishlist" className="p-2 hover:text-gold transition-colors">
-                  <Heart className="h-[18px] w-[18px]" />
-                </button>
+                </Link>
+                <Link to="/wishlist" aria-label="Wishlist" className="p-2 hover:text-gold transition-colors relative">
+                  <Heart className={`h-[18px] w-[18px] ${wishCount > 0 ? "fill-current text-gold" : ""}`} />
+                  {wishCount > 0 && (
+                    <span className="absolute top-1 right-1 bg-gold text-gold-foreground text-[0.6rem] font-semibold rounded-full h-4 w-4 flex items-center justify-center">
+                      {wishCount}
+                    </span>
+                  )}
+                </Link>
                 <button
                   aria-label="Cart"
                   onClick={() => setCartOpen(true)}
