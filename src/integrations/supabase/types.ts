@@ -83,6 +83,78 @@ export type Database = {
         }
         Relationships: []
       }
+      products: {
+        Row: {
+          care: Json
+          category: string
+          colors: number | null
+          compare_at: number | null
+          created_at: string
+          description: string
+          fabric: string | null
+          features: Json
+          gallery: Json
+          id: string
+          image: string
+          is_active: boolean
+          name: string
+          price: number
+          rating: number | null
+          reviews: number | null
+          short: string
+          sizes: Json
+          sort_order: number
+          tag: string | null
+          updated_at: string
+        }
+        Insert: {
+          care?: Json
+          category: string
+          colors?: number | null
+          compare_at?: number | null
+          created_at?: string
+          description?: string
+          fabric?: string | null
+          features?: Json
+          gallery?: Json
+          id: string
+          image?: string
+          is_active?: boolean
+          name: string
+          price?: number
+          rating?: number | null
+          reviews?: number | null
+          short?: string
+          sizes?: Json
+          sort_order?: number
+          tag?: string | null
+          updated_at?: string
+        }
+        Update: {
+          care?: Json
+          category?: string
+          colors?: number | null
+          compare_at?: number | null
+          created_at?: string
+          description?: string
+          fabric?: string | null
+          features?: Json
+          gallery?: Json
+          id?: string
+          image?: string
+          is_active?: boolean
+          name?: string
+          price?: number
+          rating?: number | null
+          reviews?: number | null
+          short?: string
+          sizes?: Json
+          sort_order?: number
+          tag?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string
