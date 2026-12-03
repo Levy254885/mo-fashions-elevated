@@ -1,41 +1,29 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { signOut } from "firebase/auth";
+import { firebaseAuth } from "@/integrations/firebase/client";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { supabase } from "@/integrations/supabase/client";
-import { fmtKsh } from "@/lib/cart";
 
 export const Route = createFileRoute("/_authenticated/account")({
   component: AccountPage,
   head: () => ({ meta: [{ title: "My Account — MO Fashions Kenya" }, { name: "robots", content: "noindex" }] }),
 });
 
-type Order = {
-  id: string; order_number: string; total: number;
-  payment_status: string; fulfillment_status: string; created_at: string;
-};
-
 function AccountPage() {
   const nav = useNavigate();
-  const [email, setEmail] = useState("");
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [email, setEmail] = useState(firebaseAuth.currentUser?.email ?? "");
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-      setEmail(user.email ?? "");
-      const { data: r } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-      setIsAdmin(!!r?.some((x) => x.role === "admin"));
-      const { data: o } = await supabase.from("orders").select("id, order_number, total, payment_status, fulfillment_status, created_at").order("created_at", { ascending: false });
-      setOrders(o ?? []);
-    })();
+    firebaseAuth.currentUser?.getIdTokenResult().then((result) => {
+      setIsAdmin(result.claims.admin === true);
+    });
   }, []);
 
-  async function signOut() {
-    await supabase.auth.signOut();
+  async function signOutAccount() {
+    await signOut(firebaseAuth);
     nav({ to: "/", replace: true });
   }
 
@@ -52,38 +40,18 @@ function AccountPage() {
             </div>
             <div className="flex gap-2">
               {isAdmin && <Link to="/admin" className="btn-luxe-outline">Admin</Link>}
-              <button onClick={signOut} className="btn-luxe-outline">Sign out</button>
+              <button onClick={signOutAccount} className="btn-luxe-outline">Sign out</button>
             </div>
           </div>
-
           <section>
             <h2 className="font-serif text-2xl mb-5">Your orders</h2>
-            {orders.length === 0 ? (
-              <div className="border border-border p-12 text-center text-sm text-muted-foreground">
-                No orders yet. <Link to="/shop" className="underline text-ink">Start shopping</Link>.
-              </div>
-            ) : (
-              <div className="border border-border divide-y divide-border">
-                {orders.map((o) => (
-                  <div key={o.id} className="grid grid-cols-2 md:grid-cols-5 gap-3 p-4 text-sm items-center">
-                    <div className="font-medium">{o.order_number}</div>
-                    <div className="text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</div>
-                    <div><Badge>{o.fulfillment_status}</Badge></div>
-                    <div><Badge tone={o.payment_status === "paid" ? "ok" : "warn"}>{o.payment_status}</Badge></div>
-                    <div className="text-right font-medium">{fmtKsh(o.total)}</div>
-                  </div>
-                ))}
-              </div>
-            )}
+            <div className="border border-border p-12 text-center text-sm text-muted-foreground">
+              Your customer order history is available through order tracking. <Link to="/track" className="underline text-ink">Track an order</Link>.
+            </div>
           </section>
         </div>
       </main>
       <Footer />
     </>
   );
-}
-
-function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "ok" | "warn" | "neutral" }) {
-  const cls = tone === "ok" ? "bg-green-100 text-green-800" : tone === "warn" ? "bg-amber-100 text-amber-800" : "bg-muted text-ink";
-  return <span className={`text-[0.65rem] tracking-[0.16em] uppercase px-2 py-1 ${cls}`}>{children}</span>;
 }
