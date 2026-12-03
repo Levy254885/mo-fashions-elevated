@@ -34,7 +34,7 @@ Create an unsigned upload preset limited to images and configure the product fol
 
 ## Deploy
 
-Install dependencies and refresh the Bun lockfile with `bun install`, then deploy the project from the `main` branch in Vercel. Add the environment variables before triggering the production build.
+The app requires `@tanstack/react-start` 1.168.60 or later due to CVE-2026-102989. The manifest now requires `^1.168.60`. Refresh the Bun lockfile with `bun install` (do not use npm) and commit the updated `bun.lock` before relying on the production deployment. Redeploy after Vercel installs the patched version. Do not set `DANGEROUSLY_DEPLOY_VULNERABLE_TANSTACK_START_XSS`.
 
 ## Current scope
 
