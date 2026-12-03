@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithEmailAndPassword, updateProfile } from "firebase/auth";
-import { firebaseAuth } from "@/integrations/firebase/client";
+import { getFirebaseAuth } from "@/integrations/firebase/client";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -22,22 +22,23 @@ function AuthPage() {
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
-    if (firebaseAuth.currentUser) nav({ to: "/account" });
+    if (getFirebaseAuth().currentUser) nav({ to: "/account" });
   }, [nav]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErr(null); setMsg(null); setLoading(true);
     try {
+      const auth = getFirebaseAuth();
       if (mode === "reset") {
-        await sendPasswordResetEmail(firebaseAuth, email);
+        await sendPasswordResetEmail(auth, email);
         setMsg("Password reset instructions have been sent to your email.");
       } else if (mode === "signup") {
-        const result = await createUserWithEmailAndPassword(firebaseAuth, email, password);
+        const result = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(result.user, { displayName: fullName });
         nav({ to: "/account" });
       } else {
-        await signInWithEmailAndPassword(firebaseAuth, email, password);
+        await signInWithEmailAndPassword(auth, email, password);
         nav({ to: "/account" });
       }
     } catch (error) {

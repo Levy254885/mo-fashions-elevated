@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { signOut } from "firebase/auth";
-import { firebaseAuth } from "@/integrations/firebase/client";
+import { getFirebaseAuth } from "@/integrations/firebase/client";
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -13,18 +13,18 @@ export const Route = createFileRoute("/_authenticated/account")({
 
 function AccountPage() {
   const nav = useNavigate();
-  const [email, setEmail] = useState(firebaseAuth.currentUser?.email ?? "");
+  const [email, setEmail] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const user = firebaseAuth.currentUser;
+    const user = getFirebaseAuth().currentUser;
     if (!user) return;
     setEmail(user.email ?? "");
     user.getIdTokenResult().then((result) => setIsAdmin(result.claims.admin === true));
   }, []);
 
   async function signOutAccount() {
-    await signOut(firebaseAuth);
+    await signOut(getFirebaseAuth());
     nav({ to: "/", replace: true });
   }
 

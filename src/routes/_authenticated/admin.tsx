@@ -6,7 +6,7 @@ import { ArrowDownUp, ExternalLink, ImagePlus, LogOut, Package, Search, Shopping
 import { AnnouncementBar } from "@/components/site/AnnouncementBar";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
-import { firebaseAuth } from "@/integrations/firebase/client";
+import { getFirebaseAuth } from "@/integrations/firebase/client";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { deleteAdminProduct, listAdminProducts, listOrders, saveAdminProduct, updateOrderStatus } from "@/lib/orders.functions";
 import { fmtKsh } from "@/lib/cart";
@@ -31,6 +31,7 @@ function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
   const [form, setForm] = useState<Product>({ id: "", name: "", price: 0, category: "Shapewear", image: "", short: "", description: "", sizes: ["S", "M", "L", "XL"], active: true });
 
   async function refresh() {
@@ -44,7 +45,7 @@ function AdminPage() {
       else setError(message);
     } finally { setLoading(false); }
   }
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { setAdminEmail(getFirebaseAuth().currentUser?.email ?? ""); void refresh(); }, []);
 
   const filteredOrders = useMemo(() => orders.filter((order) => `${order.order_number} ${order.customer_name} ${order.customer_phone}`.toLowerCase().includes(query.toLowerCase())), [orders, query]);
   const revenue = orders.filter((order) => order.payment_status === "paid").reduce((sum, order) => sum + (order.total || 0), 0);
@@ -80,7 +81,7 @@ function AdminPage() {
   if (loading) return <div className="min-h-screen grid place-items-center text-sm text-muted-foreground">Loading admin dashboard…</div>;
 
   return <><AnnouncementBar /><Header /><main className="min-h-[80vh] bg-background"><div className="mx-auto max-w-[1400px] px-5 md:px-10 py-10 md:py-14">
-    <div className="flex flex-wrap items-end justify-between gap-4 mb-8"><div><p className="eyebrow text-muted-foreground">MO Fashions · Admin</p><h1 className="font-serif text-4xl mt-2">Store dashboard</h1><p className="text-sm text-muted-foreground mt-2">Signed in as {firebaseAuth.currentUser?.email}</p></div><div className="flex gap-2"><Link to="/" className="btn-luxe-outline inline-flex items-center gap-2"><ExternalLink className="h-4 w-4"/>View store</Link><button className="btn-luxe-outline inline-flex items-center gap-2" onClick={async () => { await signOut(firebaseAuth); nav({ to: "/" }); }}><LogOut className="h-4 w-4"/>Sign out</button></div></div>
+    <div className="flex flex-wrap items-end justify-between gap-4 mb-8"><div><p className="eyebrow text-muted-foreground">MO Fashions · Admin</p><h1 className="font-serif text-4xl mt-2">Store dashboard</h1><p className="text-sm text-muted-foreground mt-2">Signed in as {adminEmail}</p></div><div className="flex gap-2"><Link to="/" className="btn-luxe-outline inline-flex items-center gap-2"><ExternalLink className="h-4 w-4"/>View store</Link><button className="btn-luxe-outline inline-flex items-center gap-2" onClick={async () => { await signOut(getFirebaseAuth()); nav({ to: "/" }); }}><LogOut className="h-4 w-4"/>Sign out</button></div></div>
     <div className="flex gap-2 border-b border-border mb-6">{([["overview", "Overview"], ["products", "Products"], ["orders", "Orders"]] as const).map(([key, label]) => <button key={key} onClick={() => setTab(key)} className={`px-4 py-3 text-sm ${tab === key ? "border-b-2 border-ink font-medium" : "text-muted-foreground"}`}>{label}</button>)}</div>
     {error && <p role="alert" className="mb-5 border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
     {tab === "overview" && <><div className="grid grid-cols-1 sm:grid-cols-3 gap-4"><Stat label="Orders" value={String(orders.length)} icon={<ShoppingBag/>}/><Stat label="Products" value={String(products.length)} icon={<Package/>}/><Stat label="Paid revenue" value={fmtKsh(revenue)} icon={<ArrowDownUp/>}/></div><div className="mt-8 border border-border p-5"><h2 className="font-serif text-2xl mb-4">Latest orders</h2>{orders.slice(0, 5).map((order) => <div key={order.id} className="flex flex-wrap justify-between gap-2 border-t border-border py-3 text-sm"><span>{order.order_number} · {order.customer_name}</span><span>{fmtKsh(order.total)} · {order.fulfillment_status}</span></div>)}{orders.length === 0 && <p className="text-sm text-muted-foreground">Orders placed through checkout will appear here.</p>}</div></>}
