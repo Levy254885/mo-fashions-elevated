@@ -1,0 +1,1 @@
+The app requires `@tanstack/react-start` 1.168.60 or later due to CVE-2026-102989. The manifest now requires `^1.168.60`. Do not set `DANGEROUSLY_DEPLOY_VULNERABLE_TANSTACK_START_XSS`. After merging or committing dependency updates, trigger a new Vercel deployment.
