@@ -1,13 +1,10 @@
+import { useStore } from "@/lib/store";
 import { Truck, ShieldCheck, RefreshCw, Sparkles } from "lucide-react";
 
-const items = [
-  { icon: Truck, title: "Nationwide Delivery", desc: "Fast, tracked shipping across Kenya & East Africa." },
-  { icon: ShieldCheck, title: "Pay with M-Pesa", desc: "Secure checkout with Till 902931 & cards." },
-  { icon: RefreshCw, title: "Easy Exchanges", desc: "14-day size exchanges on unworn pieces." },
-  { icon: Sparkles, title: "Premium Fabric", desc: "Buttery, breathable, sculpting — every time." },
-];
+const icons = [Truck, ShieldCheck, RefreshCw, Sparkles];
 
 export function ValueProps() {
+  const items = useStore().settings.valueProps.map((v, i) => ({ ...v, icon: icons[i % icons.length] }));
   return (
     <section className="py-14 md:py-20 border-y border-border">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10 grid grid-cols-2 md:grid-cols-4 gap-8">

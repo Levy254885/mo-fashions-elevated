@@ -8,12 +8,7 @@ import catPlus from "@/assets/cat-plus.jpg";
 import catShape from "@/assets/cat-shapewear.jpg";
 import catWaist from "@/assets/cat-waist-trainer.jpg";
 
-export type Category =
-  | "Shapewear"
-  | "Bras"
-  | "Activewear"
-  | "Waist Trainers"
-  | "Plus Size";
+export type Category = string;
 
 export type Product = {
   id: string;
@@ -33,6 +28,10 @@ export type Product = {
   care?: string[];
   rating?: number;
   reviews?: number;
+  colorNames?: string[];
+  stock?: number | null;
+  featured?: boolean;
+  active?: boolean;
 };
 
 const CARE = [

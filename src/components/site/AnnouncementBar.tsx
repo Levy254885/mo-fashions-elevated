@@ -1,11 +1,8 @@
-const messages = [
-  "Complimentary shipping on orders over KSh 5,000",
-  "Pay with M-Pesa Till 902931",
-  "New Season Drop — Shop Now",
-  "Visit us at Sawa Mall, Shop G24 · Moi Avenue, Nairobi",
-];
+import { useStore } from "@/lib/store";
 
 export function AnnouncementBar() {
+  const messages = useStore().settings.announcements.filter(Boolean);
+  if (!messages.length) return null;
   const loop = [...messages, ...messages];
   return (
     <div className="bg-ink text-primary-foreground overflow-hidden">

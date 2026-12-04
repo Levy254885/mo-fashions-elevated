@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { products, categories } from "@/lib/products";
+import { categories } from "@/lib/products";
+import { getStore } from "@/lib/store.functions";
 import { posts } from "@/lib/blog";
 
 // TODO: replace with your project URL once a project name or custom domain is set.
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
+        const { products } = await getStore();
         const today = new Date().toISOString().split("T")[0];
 
         const entries: SitemapEntry[] = [

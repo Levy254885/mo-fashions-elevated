@@ -8,12 +8,15 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { WishlistProvider } from "@/lib/wishlist";
+import { StoreProvider } from "@/lib/store";
+import { getStore, trackView } from "@/lib/store.functions";
 
 
 function NotFoundComponent() {
@@ -174,6 +177,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
   }),
+  loader: () => getStore(),
+  staleTime: 30_000,
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -196,9 +201,18 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const store = Route.useLoaderData();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  useEffect(() => {
+    if (/^\/(admin|account|auth)/.test(pathname)) return;
+    const slug = pathname.match(/^\/products\/([a-z0-9-]+)/)?.[1];
+    void trackView({ data: {} }).catch(() => {});
+    if (slug) void trackView({ data: { productId: slug } }).catch(() => {});
+  }, [pathname]);
 
   return (
     <QueryClientProvider client={queryClient}>
+      <StoreProvider value={store}>
       <WishlistProvider>
         <CartProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
@@ -206,6 +220,7 @@ function RootComponent() {
           <CartDrawer />
         </CartProvider>
       </WishlistProvider>
+      </StoreProvider>
     </QueryClientProvider>
   );
 

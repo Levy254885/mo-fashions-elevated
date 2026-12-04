@@ -7,6 +7,8 @@ import { Footer } from "@/components/site/Footer";
 import { useCart, fmtKsh } from "@/lib/cart";
 import { countyNames, getCounty, estimateDelivery } from "@/lib/counties";
 import { whatsappUrl } from "@/lib/whatsapp";
+import { createOrder } from "@/lib/orders.functions";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/checkout")({
   component: WhatsAppCheckoutPage,
@@ -23,6 +25,7 @@ function WhatsAppCheckoutPage() {
   const { detailed, subtotal } = useCart();
   const [form, setForm] = useState({ name: "", phone: "", address: "", city: "", county: "Nairobi", notes: "" });
   const [error, setError] = useState("");
+  const { whatsapp } = useStore().settings.contact;
   const shipping = subtotal >= 5000 ? 0 : getCounty(form.county).fee;
   const estimate = estimateDelivery(form.county);
 
@@ -33,8 +36,10 @@ function WhatsAppCheckoutPage() {
     const itemLines = detailed.map((item) =>
       `• ${item.product.name}${item.size ? ` (size ${item.size})` : ""} × ${item.qty} — ${fmtKsh(item.product.price * item.qty)}`,
     );
+    const orderNumber = `MO-${Date.now().toString().slice(-8)}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`;
     const message = [
       "Hi MO Fashions! I'd like to place an order:",
+      `Order number: ${orderNumber}`,
       "",
       ...itemLines,
       "",
@@ -48,7 +53,9 @@ function WhatsAppCheckoutPage() {
     ].join("\n");
 
     setError("");
-    window.open(whatsappUrl(message), "_blank", "noopener,noreferrer");
+    window.open(whatsappUrl(message, whatsapp), "_blank", "noopener,noreferrer");
+    void createOrder({ data: { order_number: orderNumber, customer_name: form.name, customer_email: "", customer_phone: form.phone, address: form.address, city: form.city, county: form.county, notes: form.notes, items: detailed.map((i) => ({ id: i.id, name: i.product.name, price: i.product.price, qty: i.qty, size: i.size ?? null })), subtotal, shipping, total: subtotal + shipping, payment_method: "whatsapp" } })
+      .catch(() => setError("Your WhatsApp message is ready, but we couldn't save the order for tracking. Please still send the message."));
   }
 
   if (detailed.length === 0) {
