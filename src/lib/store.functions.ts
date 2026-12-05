@@ -34,7 +34,7 @@ const settingsSchema = z.object({
   valueProps: z.array(z.object({ title: text, desc: text })).max(4),
   testimonials: z.array(z.object({ quote: text, name: text, location: text })).max(12),
   newsletter: z.object({ enabled: z.boolean(), title: text, text }),
-  contact: z.object({ whatsapp: z.string().regex(/^\d{9,15}$/, "WhatsApp number: digits only, e.g. 254712345678"), till: text, address: text, hours: text, about: text, instagram: link, facebook: link, tiktok: link }),
+  contact: z.object({ email: z.string().trim().email().max(200), whatsapp: z.string().regex(/^\d{9,15}$/, "WhatsApp number: digits only, e.g. 254712345678"), till: text, address: text, hours: text, about: text, instagram: link, facebook: link, tiktok: link }),
 });
 
 export const saveSettings = createServerFn({ method: "POST" }).middleware([requireFirebaseAuth]).validator((input: unknown) => settingsSchema.parse(input)).handler(async ({ data, context }) => {
