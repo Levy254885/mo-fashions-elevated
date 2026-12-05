@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Facebook, Twitter, MessageCircle, MapPin, Clock, Phone } from "lucide-react";
+import { Instagram, Facebook, Twitter, MessageCircle, MapPin, Clock, Phone, Mail } from "lucide-react";
 
 import { useStore } from "@/lib/store";
 
@@ -51,6 +51,7 @@ export function Footer() {
             <h4 className="text-[0.72rem] tracking-[0.22em] uppercase text-white font-semibold mb-5">Visit / Contact</h4>
             <ul className="space-y-4 text-sm">
               <li className="flex gap-3"><MapPin className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>{contact.address}</span></li>
+              <li className="flex gap-3"><Mail className="h-4 w-4 mt-0.5 text-gold shrink-0" /><a href={`mailto:${contact.email}`} className="hover:text-gold break-all">{contact.email}</a></li>
               <li className="flex gap-3"><Clock className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>{contact.hours}</span></li>
               <li className="flex gap-3"><Phone className="h-4 w-4 mt-0.5 text-gold shrink-0" /><a href={`https://wa.me/${contact.whatsapp}`} className="hover:text-gold">WhatsApp +{contact.whatsapp}</a></li>
               <li className="flex gap-3"><span className="h-4 w-4 mt-0.5 text-gold shrink-0 text-xs font-bold">M</span><span>M-Pesa Till <span className="text-white font-semibold">{contact.till}</span></span></li>

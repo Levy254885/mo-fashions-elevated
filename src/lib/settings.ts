@@ -24,7 +24,7 @@ export const defaultSettings = {
   ],
   testimonials: [] as Array<{ quote: string; name: string; location: string }>,
   newsletter: { enabled: true, title: "Get 10% off your first order.", text: "Early access to drops, private sales and styling notes — straight to your inbox." },
-  contact: { whatsapp: "254725774398", till: "902931", address: "Sawa Mall, Shop G24, Moi Avenue, Nairobi CBD", hours: "Mon–Sat · 9:00 AM – 7:30 PM", about: "Kenya's home of premium shapewear, bras and activewear. Shape Your Confidence.", instagram: "", facebook: "", tiktok: "" },
+  contact: { email: "mofashionske2@gmail.com", whatsapp: "254725774398", till: "902931", address: "Sawa Mall, Shop G24, Moi Avenue, Nairobi CBD", hours: "Mon–Sat · 9:00 AM – 7:30 PM", about: "Kenya's home of premium shapewear, bras and activewear. Shape Your Confidence.", instagram: "", facebook: "", tiktok: "" },
 };
 
 export type SiteSettings = typeof defaultSettings;

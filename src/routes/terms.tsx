@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ContentPage, contentHead } from "@/components/site/ContentPage";
+import { ContactEmail } from "@/components/site/ContactEmail";
 
 export const Route = createFileRoute("/terms")({
   head: () => contentHead("Terms of Service", "The terms that govern your use of MO Fashions Kenya and orders placed with us.", "/terms"),
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/terms")({
       <h2>Returns</h2>
       <p>See our Returns page. Statutory rights are unaffected.</p>
       <h2>Contact</h2>
-      <p>MO Fashions Kenya, Sawa Mall, Moi Avenue, Nairobi. hello@mofashionskenya.co.ke</p>
+      <p>MO Fashions Kenya, Sawa Mall, Moi Avenue, Nairobi. <ContactEmail /></p>
     </ContentPage>
   ),
 });
