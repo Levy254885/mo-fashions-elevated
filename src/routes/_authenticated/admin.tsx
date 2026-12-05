@@ -1,95 +1,69 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { signOut } from "firebase/auth";
-import { ArrowDownUp, ExternalLink, ImagePlus, LogOut, Package, Search, ShoppingBag, Trash2 } from "lucide-react";
-import { AnnouncementBar } from "@/components/site/AnnouncementBar";
-import { Header } from "@/components/site/Header";
-import { Footer } from "@/components/site/Footer";
+import { Analytics, type Order, type Traffic } from "@/components/admin/Analytics";
+import { ProductsPanel } from "@/components/admin/ProductsPanel";
+import { SitePanel } from "@/components/admin/SitePanel";
+import { inputCls } from "@/components/admin/ui";
 import { getFirebaseAuth } from "@/integrations/firebase/client";
-import { uploadToCloudinary } from "@/lib/cloudinary";
-import { deleteAdminProduct, listAdminProducts, listOrders, saveAdminProduct, updateOrderStatus } from "@/lib/orders.functions";
+import { listAdminProducts, listOrders, updateOrderStatus } from "@/lib/orders.functions";
+import { getTraffic } from "@/lib/store.functions";
+import type { Product } from "@/lib/products";
 import { fmtKsh } from "@/lib/cart";
 
 export const Route = createFileRoute("/_authenticated/admin")({ component: AdminPage, head: () => ({ meta: [{ title: "Admin — MO Fashions Kenya" }, { name: "robots", content: "noindex" }] }) });
 
-type Product = { id: string; name: string; price: number; category: string; image: string; short: string; description: string; sizes: string[]; active: boolean };
-type Order = { id: string; order_number: string; customer_name: string; customer_phone: string; customer_email?: string | null; total: number; payment_status: string; fulfillment_status: string; created_at: string; items: Array<{ name: string; qty: number }> };
-const fulfillmentOptions = ["new", "confirmed", "packed", "dispatched", "delivered", "cancelled"] as const;
+const fulfillment = ["new", "confirmed", "packed", "dispatched", "delivered", "cancelled"] as const;
+const payment = ["pending", "paid", "failed", "cod_pending", "refunded"] as const;
+const tabs = ["Analytics", "Products", "Orders", "Website"] as const;
 
 function AdminPage() {
   const nav = useNavigate();
-  const listOrdersFn = useServerFn(listOrders);
-  const listProductsFn = useServerFn(listAdminProducts);
-  const saveProductFn = useServerFn(saveAdminProduct);
-  const deleteProductFn = useServerFn(deleteAdminProduct);
-  const updateOrderFn = useServerFn(updateOrderStatus);
+  const ordersFn = useServerFn(listOrders);
+  const productsFn = useServerFn(listAdminProducts);
+  const trafficFn = useServerFn(getTraffic);
+  const updateFn = useServerFn(updateOrderStatus);
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
-  const [tab, setTab] = useState<"overview" | "products" | "orders">("overview");
+  const [traffic, setTraffic] = useState<Traffic[]>([]);
+  const [tab, setTab] = useState<(typeof tabs)[number]>("Analytics");
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const [adminEmail, setAdminEmail] = useState("");
-  const [form, setForm] = useState<Product>({ id: "", name: "", price: 0, category: "Shapewear", image: "", short: "", description: "", sizes: ["S", "M", "L", "XL"], active: true });
 
   async function refresh() {
-    setLoading(true); setError("");
+    setError("");
     try {
-      const [nextOrders, nextProducts] = await Promise.all([listOrdersFn(), listProductsFn()]);
-      setOrders(nextOrders as unknown as Order[]); setProducts(nextProducts as unknown as Product[]);
+      const [o, p, t] = await Promise.all([ordersFn(), productsFn(), trafficFn()]);
+      setOrders(o as unknown as Order[]); setProducts(p as unknown as Product[]); setTraffic(t);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not load dashboard.";
       if (/forbidden|unauthorized/i.test(message)) nav({ to: "/account", replace: true });
       else setError(message);
     } finally { setLoading(false); }
   }
-  useEffect(() => { setAdminEmail(getFirebaseAuth().currentUser?.email ?? ""); void refresh(); }, []);
+  useEffect(() => { void refresh(); }, []);
 
-  const filteredOrders = useMemo(() => orders.filter((order) => `${order.order_number} ${order.customer_name} ${order.customer_phone}`.toLowerCase().includes(query.toLowerCase())), [orders, query]);
-  const revenue = orders.filter((order) => order.payment_status === "paid").reduce((sum, order) => sum + (order.total || 0), 0);
-
-  async function saveProduct(event: FormEvent) {
-    event.preventDefault();
-    const id = form.id || form.name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  async function change(order: Order, patch: { fulfillment_status?: string; payment_status?: string }) {
     try {
-      await saveProductFn({ data: { ...form, id } } as Parameters<typeof saveProductFn>[0]);
-      setForm({ id: "", name: "", price: 0, category: "Shapewear", image: "", short: "", description: "", sizes: ["S", "M", "L", "XL"], active: true });
-      await refresh();
-    } catch (err) { setError(err instanceof Error ? err.message : "Product could not be saved."); }
-  }
-
-  async function chooseImage(file?: File) {
-    if (!file) return;
-    setUploading(true);
-    try { const result = await uploadToCloudinary(file); setForm((value) => ({ ...value, image: result.secure_url })); }
-    catch (err) { setError(err instanceof Error ? err.message : "Image upload failed."); }
-    finally { setUploading(false); }
-  }
-
-  async function removeProduct(id: string) {
-    if (!window.confirm("Delete this product?")) return;
-    await deleteProductFn({ data: { id } }); await refresh();
-  }
-
-  async function changeStatus(order: Order, fulfillment_status: string) {
-    await updateOrderFn({ data: { id: order.id, fulfillment_status } } as Parameters<typeof updateOrderFn>[0]);
-    setOrders((current) => current.map((item) => item.id === order.id ? { ...item, fulfillment_status } : item));
+      await updateFn({ data: { id: order.id, ...patch } as never });
+      setOrders((all) => all.map((o) => (o.id === order.id ? { ...o, ...patch } : o)));
+    } catch (err) { setError(err instanceof Error ? err.message : "Could not update the order."); }
   }
 
   if (loading) return <div className="min-h-screen grid place-items-center text-sm text-muted-foreground">Loading admin dashboard…</div>;
+  const filtered = orders.filter((o) => `${o.order_number} ${o.customer_name} ${o.customer_phone}`.toLowerCase().includes(query.toLowerCase()));
 
-  return <><AnnouncementBar /><Header /><main className="min-h-[80vh] bg-background"><div className="mx-auto max-w-[1400px] px-5 md:px-10 py-10 md:py-14">
-    <div className="flex flex-wrap items-end justify-between gap-4 mb-8"><div><p className="eyebrow text-muted-foreground">MO Fashions · Admin</p><h1 className="font-serif text-4xl mt-2">Store dashboard</h1><p className="text-sm text-muted-foreground mt-2">Signed in as {adminEmail}</p></div><div className="flex gap-2"><Link to="/" className="btn-luxe-outline inline-flex items-center gap-2"><ExternalLink className="h-4 w-4"/>View store</Link><button className="btn-luxe-outline inline-flex items-center gap-2" onClick={async () => { await signOut(getFirebaseAuth()); nav({ to: "/" }); }}><LogOut className="h-4 w-4"/>Sign out</button></div></div>
-    <div className="flex gap-2 border-b border-border mb-6">{([["overview", "Overview"], ["products", "Products"], ["orders", "Orders"]] as const).map(([key, label]) => <button key={key} onClick={() => setTab(key)} className={`px-4 py-3 text-sm ${tab === key ? "border-b-2 border-ink font-medium" : "text-muted-foreground"}`}>{label}</button>)}</div>
+  return <main className="min-h-screen bg-background"><div className="mx-auto max-w-[1400px] px-4 md:px-10 py-6">
+    <div className="flex flex-wrap items-center justify-between gap-3 mb-6"><h1 className="font-serif text-3xl">Store dashboard</h1><div className="flex gap-2"><button className="btn-luxe-outline" onClick={() => void refresh()}>Refresh</button><Link to="/" className="btn-luxe-outline">View store</Link><button className="btn-luxe-outline" onClick={async () => { await signOut(getFirebaseAuth()); nav({ to: "/" }); }}>Sign out</button></div></div>
+    <div className="flex gap-1 border-b border-border mb-6 overflow-x-auto">{tabs.map((t) => <button key={t} onClick={() => setTab(t)} className={`px-4 py-3 text-sm ${tab === t ? "border-b-2 border-ink font-medium" : "text-muted-foreground"}`}>{t}</button>)}</div>
     {error && <p role="alert" className="mb-5 border border-red-300 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-    {tab === "overview" && <><div className="grid grid-cols-1 sm:grid-cols-3 gap-4"><Stat label="Orders" value={String(orders.length)} icon={<ShoppingBag/>}/><Stat label="Products" value={String(products.length)} icon={<Package/>}/><Stat label="Paid revenue" value={fmtKsh(revenue)} icon={<ArrowDownUp/>}/></div><div className="mt-8 border border-border p-5"><h2 className="font-serif text-2xl mb-4">Latest orders</h2>{orders.slice(0, 5).map((order) => <div key={order.id} className="flex flex-wrap justify-between gap-2 border-t border-border py-3 text-sm"><span>{order.order_number} · {order.customer_name}</span><span>{fmtKsh(order.total)} · {order.fulfillment_status}</span></div>)}{orders.length === 0 && <p className="text-sm text-muted-foreground">Orders placed through checkout will appear here.</p>}</div></>}
-    {tab === "products" && <div className="grid lg:grid-cols-[minmax(0,1fr)_380px] gap-8"><section className="border border-border overflow-x-auto"><table className="w-full text-sm"><thead className="bg-beige text-left uppercase tracking-wider text-xs"><tr><th className="p-3">Product</th><th className="p-3">Category</th><th className="p-3">Price</th><th className="p-3">Status</th><th className="p-3"></th></tr></thead><tbody className="divide-y divide-border">{products.map((product) => <tr key={product.id}><td className="p-3"><div className="flex items-center gap-3">{product.image && <img src={product.image} alt="" className="h-12 w-10 object-cover"/>}<span>{product.name}</span></div></td><td className="p-3">{product.category}</td><td className="p-3">{fmtKsh(product.price)}</td><td className="p-3">{product.active ? "Active" : "Draft"}</td><td className="p-3"><button aria-label={`Delete ${product.name}`} onClick={() => void removeProduct(product.id)} className="text-red-700"><Trash2 className="h-4 w-4"/></button></td></tr>)}{products.length === 0 && <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No products in Firestore yet.</td></tr>}</tbody></table></section>
-      <form onSubmit={saveProduct} className="border border-border p-5 space-y-3"><h2 className="font-serif text-2xl">Add product</h2><input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Product name" className={inputCls}/><input required type="number" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} placeholder="Price (KSh)" className={inputCls}/><input required value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Category" className={inputCls}/><textarea required value={form.short} onChange={(e) => setForm({ ...form, short: e.target.value })} placeholder="Short description" className={inputCls}/><textarea required value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Description" className={inputCls}/><label className="flex cursor-pointer items-center justify-center gap-2 border border-dashed border-border p-4 text-sm"><ImagePlus className="h-4 w-4"/>{uploading ? "Uploading…" : "Choose product image"}<input type="file" accept="image/*" className="sr-only" onChange={(e) => void chooseImage(e.target.files?.[0])}/></label>{form.image && <img src={form.image} alt="Product preview" className="h-32 w-full object-cover"/>}<button disabled={uploading || !form.image} className="btn-luxe w-full disabled:opacity-50">Save product</button></form></div>}
-    {tab === "orders" && <><div className="relative mb-4 max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground"/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search order, name, or phone" className={`${inputCls} pl-10`}/></div><div className="border border-border overflow-x-auto"><table className="w-full text-sm"><thead className="bg-beige text-left uppercase tracking-wider text-xs"><tr><th className="p-3">Order</th><th className="p-3">Customer</th><th className="p-3">Items</th><th className="p-3">Total</th><th className="p-3">Payment</th><th className="p-3">Fulfillment</th></tr></thead><tbody className="divide-y divide-border">{filteredOrders.map((order) => <tr key={order.id}><td className="p-3">{order.order_number}<div className="text-xs text-muted-foreground">{order.created_at ? new Date(order.created_at).toLocaleDateString() : ""}</div></td><td className="p-3">{order.customer_name}<div className="text-xs text-muted-foreground">{order.customer_phone}</div></td><td className="p-3">{(order.items ?? []).map((item, index) => <div key={index}>{item.qty}× {item.name}</div>)}</td><td className="p-3">{fmtKsh(order.total)}</td><td className="p-3">{order.payment_status}</td><td className="p-3"><select value={order.fulfillment_status} onChange={(e) => void changeStatus(order, e.target.value)} className="h-9 border border-border bg-background px-2">{fulfillmentOptions.map((option) => <option key={option}>{option}</option>)}</select></td></tr>)}{filteredOrders.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">No matching orders.</td></tr>}</tbody></table></div></>}
-  </div></main><Footer/></>;
+    {tab === "Analytics" && <Analytics orders={orders} products={products} traffic={traffic} />}
+    {tab === "Products" && <ProductsPanel products={products} reload={refresh} />}
+    {tab === "Website" && <SitePanel products={products.filter((p) => p.active)} />}
+    {tab === "Orders" && <div className="space-y-3"><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search order, name or phone" className={`${inputCls} max-w-md`} />
+      {filtered.map((o) => <div key={o.id} className="border border-border p-4 text-sm grid md:grid-cols-[1fr_1fr_auto] gap-3"><div><p className="font-medium">{o.order_number}</p><p>{o.customer_name} · {o.customer_phone}</p><p className="text-muted-foreground">{[o.address, o.city, o.county].filter(Boolean).join(", ")}</p>{o.notes && <p className="text-muted-foreground">Note: {o.notes}</p>}</div><div>{(o.items ?? []).map((i, n) => <p key={n}>{i.qty}× {i.name}{i.size ? ` (${i.size})` : ""}</p>)}<p className="font-medium mt-1">{fmtKsh(o.total)}</p></div><div className="space-y-2"><select aria-label="Fulfillment" value={o.fulfillment_status} onChange={(e) => void change(o, { fulfillment_status: e.target.value })} className={inputCls}>{fulfillment.map((x) => <option key={x}>{x}</option>)}</select><select aria-label="Payment" value={o.payment_status} onChange={(e) => void change(o, { payment_status: e.target.value })} className={inputCls}>{payment.map((x) => <option key={x}>{x}</option>)}</select></div></div>)}
+      {!filtered.length && <p className="text-sm text-muted-foreground">No orders yet.</p>}</div>}
+  </div></main>;
 }
-
-const inputCls = "w-full border border-border bg-background px-3 py-2.5 text-sm focus:outline-none focus:border-ink";
-function Stat({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) { return <div className="border border-border bg-beige/30 p-5"><div className="flex items-center justify-between text-muted-foreground">{label}<span className="h-5 w-5">{icon}</span></div><div className="mt-3 font-serif text-3xl">{value}</div></div>; }

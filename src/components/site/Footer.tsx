@@ -1,7 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Instagram, Facebook, Twitter, MessageCircle, MapPin, Clock, Phone } from "lucide-react";
 
+import { useStore } from "@/lib/store";
+
 export function Footer() {
+  const { contact } = useStore().settings;
+  const socials = [[Instagram, contact.instagram, "Instagram"], [Facebook, contact.facebook, "Facebook"], [Twitter, contact.tiktok, "TikTok"], [MessageCircle, `https://wa.me/${contact.whatsapp}`, "WhatsApp"]] as const;
   return (
     <footer className="bg-ink text-white/80">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10 py-16 md:py-20">
@@ -11,11 +15,11 @@ export function Footer() {
               MO<span className="text-gold">.</span>FASHIONS
             </div>
             <p className="mt-4 text-sm text-white/60 max-w-xs">
-              Kenya's home of premium shapewear, bras and activewear. Shape Your Confidence.
+              {contact.about}
             </p>
             <div className="mt-6 flex gap-3">
-              {[Instagram, Facebook, Twitter, MessageCircle].map((I, i) => (
-                <a key={i} href="#" aria-label="Social"
+              {socials.filter(([, href]) => href).map(([I, href, label]) => (
+                <a key={label} href={href} aria-label={label} target="_blank" rel="noreferrer"
                   className="h-9 w-9 border border-white/20 flex items-center justify-center hover:border-gold hover:text-gold transition-colors">
                   <I className="h-4 w-4" />
                 </a>
@@ -46,10 +50,10 @@ export function Footer() {
           <div>
             <h4 className="text-[0.72rem] tracking-[0.22em] uppercase text-white font-semibold mb-5">Visit / Contact</h4>
             <ul className="space-y-4 text-sm">
-              <li className="flex gap-3"><MapPin className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>Sawa Mall, Shop G24<br />Moi Avenue, Nairobi CBD</span></li>
-              <li className="flex gap-3"><Clock className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>Mon–Sat · 9:00 AM – 7:30 PM</span></li>
-              <li className="flex gap-3"><Phone className="h-4 w-4 mt-0.5 text-gold shrink-0" /><a href="https://wa.me/254725774398" className="hover:text-gold">WhatsApp +254 725 774 398</a></li>
-              <li className="flex gap-3"><span className="h-4 w-4 mt-0.5 text-gold shrink-0 text-xs font-bold">M</span><span>M-Pesa Till <span className="text-white font-semibold">902931</span></span></li>
+              <li className="flex gap-3"><MapPin className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>{contact.address}</span></li>
+              <li className="flex gap-3"><Clock className="h-4 w-4 mt-0.5 text-gold shrink-0" /><span>{contact.hours}</span></li>
+              <li className="flex gap-3"><Phone className="h-4 w-4 mt-0.5 text-gold shrink-0" /><a href={`https://wa.me/${contact.whatsapp}`} className="hover:text-gold">WhatsApp +{contact.whatsapp}</a></li>
+              <li className="flex gap-3"><span className="h-4 w-4 mt-0.5 text-gold shrink-0 text-xs font-bold">M</span><span>M-Pesa Till <span className="text-white font-semibold">{contact.till}</span></span></li>
             </ul>
           </div>
         </div>

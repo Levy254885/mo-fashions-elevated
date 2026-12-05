@@ -4,7 +4,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { ProductCard } from "@/components/site/ProductCard";
 import { useWishlist } from "@/lib/wishlist";
-import { products } from "@/lib/products";
+import { useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/wishlist")({
   ssr: false,
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/wishlist")({
 
 function WishlistPage() {
   const { ids, clear } = useWishlist();
+  const { products } = useStore();
   const items = products.filter((p) => ids.includes(p.id));
 
   return (

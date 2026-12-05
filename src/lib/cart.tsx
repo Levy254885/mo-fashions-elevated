@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
-import { products, type Product } from "./products";
+import type { Product } from "./products";
+import { useStore } from "./store";
 
 export type CartItem = {
   id: string;
@@ -68,6 +69,7 @@ const STORAGE_KEY = "mo_cart_v1";
 export function CartProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, { items: [] });
   const [isOpen, setOpen] = useState(false);
+  const { products } = useStore();
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -109,7 +111,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       isOpen,
       setOpen,
     };
-  }, [state, isOpen]);
+  }, [state, isOpen, products]);
 
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>;
 }

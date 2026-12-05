@@ -1,22 +1,8 @@
-const quotes = [
-  {
-    q: "Absolutely obsessed. The bodysuit fits like it was made for me — I've never felt more confident.",
-    n: "Wanjiru K.",
-    l: "Nairobi",
-  },
-  {
-    q: "Best waist trainer I've owned. Quality is genuinely premium and delivery to Mombasa was quick.",
-    n: "Amina H.",
-    l: "Mombasa",
-  },
-  {
-    q: "The leggings are cloud-soft and the plus range actually fits and flatters. Repeat customer.",
-    n: "Faith O.",
-    l: "Kisumu",
-  },
-];
+import { useStore } from "@/lib/store";
 
 export function Testimonials() {
+  const quotes = useStore().settings.testimonials.map((t) => ({ q: t.quote, n: t.name, l: t.location }));
+  if (!quotes.length) return null;
   return (
     <section className="py-20 md:py-28 bg-background">
       <div className="mx-auto max-w-[1400px] px-5 md:px-10 text-center">

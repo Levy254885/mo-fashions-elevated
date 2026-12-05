@@ -7,7 +7,8 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { ProductCard } from "@/components/site/ProductCard";
-import { categories, products } from "@/lib/products";
+import { categories as baseCategories } from "@/lib/products";
+import { useStore } from "@/lib/store";
 import { useRecentlyViewed } from "@/lib/recently-viewed";
 
 const searchSchema = z.object({
@@ -58,12 +59,14 @@ function ShopPage() {
   const navigate = useNavigate({ from: "/shop" });
   const [filtersOpen, setFiltersOpen] = useState(false);
   const recentIds = useRecentlyViewed();
+  const { products } = useStore();
+  const categories = Array.from(new Set([...baseCategories, ...products.map((x) => x.category)]));
 
   const allSizes = useMemo(() => {
     const set = new Set<string>();
     products.forEach((p) => p.sizes.forEach((s) => set.add(s)));
     return Array.from(set);
-  }, []);
+  }, [products]);
 
   const filtered = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -85,11 +88,11 @@ function ShopPage() {
       case "name": list = [...list].sort((a, b) => a.name.localeCompare(b.name)); break;
     }
     return list;
-  }, [q, category, sort, size, min, max]);
+  }, [q, category, sort, size, min, max, products]);
 
   const recentProducts = useMemo(
     () => recentIds.map((id) => products.find((p) => p.id === id)).filter(Boolean).slice(0, 4) as typeof products,
-    [recentIds],
+    [recentIds, products],
   );
 
   const setParam = <K extends keyof SearchState>(k: K, v: SearchState[K]) =>

@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { products } from "@/lib/products";
+import { useStore } from "@/lib/store";
 import { ProductCard } from "./ProductCard";
 
 export function ProductGrid({ title, eyebrow }: { title: string; eyebrow: string }) {
-  const items = products.slice(0, 4);
+  const { products } = useStore();
+  const items = [...products].sort((a, b) => Number(!!b.featured) - Number(!!a.featured)).slice(0, 8);
+  if (!items.length) return null;
 
   return (
     <section id="shop" className="py-16 md:py-24 bg-beige">

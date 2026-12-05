@@ -1,16 +1,7 @@
-import shapewear from "@/assets/cat-shapewear.jpg";
-import activewear from "@/assets/cat-activewear.jpg";
-import waist from "@/assets/cat-waist-trainer.jpg";
-import plus from "@/assets/cat-plus.jpg";
-
-const cats = [
-  { title: "Shapewear", img: shapewear, tag: "Sculpting essentials" },
-  { title: "Activewear", img: activewear, tag: "Move with intention" },
-  { title: "Waist Trainers", img: waist, tag: "Signature silhouette" },
-  { title: "Plus Size", img: plus, tag: "Curves in cashmere" },
-];
+import { useStore } from "@/lib/store";
 
 export function CategoryGrid() {
+  const cats = useStore().settings.categories;
   return (
     <section id="shop" className="py-16 md:py-24">
       <div className="mx-auto max-w-[1600px] px-5 md:px-10">
@@ -22,7 +13,7 @@ export function CategoryGrid() {
             </h2>
           </div>
           <a
-            href="#"
+            href="/shop"
             className="hidden md:inline-block text-[0.72rem] tracking-[0.22em] uppercase font-medium border-b border-ink pb-1 hover:text-gold hover:border-gold transition-colors"
           >
             View All
@@ -33,11 +24,11 @@ export function CategoryGrid() {
           {cats.map((c) => (
             <a
               key={c.title}
-              href="#"
+              href={`/shop?category=${encodeURIComponent(c.title)}`}
               className="group hover-zoom relative block bg-beige aspect-[3/4]"
             >
               <img
-                src={c.img}
+                src={c.image}
                 alt={c.title}
                 loading="lazy"
                 width={1000}

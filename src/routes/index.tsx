@@ -10,6 +10,7 @@ import { Testimonials } from "@/components/site/Testimonials";
 import { Newsletter } from "@/components/site/Newsletter";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
+import { PromoBanner } from "@/components/site/PromoBanner";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -42,6 +43,7 @@ function Index() {
       <Header />
       <main>
         <Hero />
+        <PromoBanner />
         <ValueProps />
         <CategoryGrid />
         <BestSellerFeature />

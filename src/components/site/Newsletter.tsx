@@ -1,13 +1,17 @@
+import { useStore } from "@/lib/store";
+
 export function Newsletter() {
+  const { newsletter } = useStore().settings;
+  if (!newsletter.enabled) return null;
   return (
     <section className="bg-beige py-20 md:py-28">
       <div className="mx-auto max-w-2xl px-5 text-center">
         <p className="eyebrow text-muted-foreground">The MO List</p>
         <h2 className="font-serif text-3xl md:text-5xl mt-3">
-          Get 10% off your first order.
+          {newsletter.title}
         </h2>
         <p className="mt-4 text-muted-foreground">
-          Early access to drops, private sales and styling notes — straight to your inbox.
+          {newsletter.text}
         </p>
         <form
           onSubmit={(e) => e.preventDefault()}

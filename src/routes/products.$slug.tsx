@@ -6,27 +6,15 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppFab } from "@/components/site/WhatsAppFab";
 import { ProductCard } from "@/components/site/ProductCard";
-import { getProduct, products } from "@/lib/products";
+import { useStore } from "@/lib/store";
+import { getStore } from "@/lib/store.functions";
 import { useCart, fmtKsh } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { pushRecentlyViewed, useRecentlyViewed } from "@/lib/recently-viewed";
 
-// Deterministic swatch palette per product — repeatable, brand-consistent.
-const PALETTE = ["#0f0f0f", "#c8a97e", "#8b6f4d", "#dcc7a8", "#f2e6d0", "#5c3b28", "#a67c52", "#e8d5c4"];
-function paletteFor(id: string, count: number) {
-  let h = 0; for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) & 0xffff;
-  return Array.from({ length: count }, (_, i) => PALETTE[(h + i * 3) % PALETTE.length]);
-}
-function stockFor(id: string, size: string) {
-  // deterministic pseudo-stock for demo (until real inventory table lands)
-  let h = 0; const s = id + size;
-  for (let i = 0; i < s.length; i++) h = (h * 17 + s.charCodeAt(i)) & 0xffff;
-  return (h % 14); // 0..13
-}
-
 export const Route = createFileRoute("/products/$slug")({
-  loader: ({ params }) => {
-    const product = getProduct(params.slug);
+  loader: async ({ params }) => {
+    const product = (await getStore()).products.find((p) => p.id === params.slug);
     if (!product) throw notFound();
     return { product };
   },
@@ -67,7 +55,7 @@ export const Route = createFileRoute("/products/$slug")({
               url,
               priceCurrency: "KES",
               price: p.price,
-              availability: "https://schema.org/InStock",
+              availability: p.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
               itemCondition: "https://schema.org/NewCondition",
             },
             aggregateRating: p.rating && p.reviews ? {
@@ -117,6 +105,7 @@ export const Route = createFileRoute("/products/$slug")({
 function ProductPage() {
   const { product } = Route.useLoaderData();
   const { add, setOpen } = useCart();
+  const { products, settings } = useStore();
   const wl = useWishlist();
   const saved = wl.has(product.id);
   const [size, setSize] = useState<string | undefined>(product.sizes[1] ?? product.sizes[0]);
@@ -124,7 +113,7 @@ function ProductPage() {
   const [activeImg, setActiveImg] = useState(0);
   const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const gallery = product.gallery ?? [product.image];
-  const swatches = paletteFor(product.id, product.colors ?? 3);
+  const colorNames: string[] = product.colorNames ?? [];
   const recentIds = useRecentlyViewed();
 
   useEffect(() => { pushRecentlyViewed(product.id); }, [product.id]);
@@ -135,20 +124,17 @@ function ProductPage() {
     .filter((p): p is typeof products[number] => !!p && p.id !== product.id)
     .slice(0, 4);
 
-  const stock = size ? stockFor(product.id, size) : 10;
-  const stockLabel = stock === 0 ? "Out of stock" : stock <= 3 ? `Only ${stock} left` : "In stock";
-  const stockClass = stock === 0 ? "text-destructive" : stock <= 3 ? "text-gold" : "text-success";
+  const stock: number | null = product.stock ?? null;
+  const stockLabel = stock === 0 ? "Out of stock" : stock !== null && stock <= 3 ? `Only ${stock} left` : "In stock";
+  const stockClass = stock === 0 ? "text-destructive" : stock !== null && stock <= 3 ? "text-gold" : "text-success";
 
-  const handleAdd = () => { if (!size || stock === 0) return; add(product.id, { size }); setOpen(true); };
+  const handleAdd = () => { if (stock === 0) return; add(product.id, { size }); setOpen(true); };
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
   };
 
-  const rating = product.rating ?? 4.8;
-  const reviews = product.reviews ?? 87;
-
-  const waMsg = encodeURIComponent(`Hi MO Fashions, I'd like to order the ${product.name}${size ? ` in size ${size}` : ""} (${fmtKsh(product.price)}).`);
+  const waMsg = encodeURIComponent(`Hi MO Fashions, I'd like to order the ${product.name}${size ? ` in size ${size}` : ""} (${fmtKsh(product.price)})${colorNames[swatch] ? `, colour ${colorNames[swatch]}` : ""}.`);
 
   return (
     <>
@@ -193,14 +179,6 @@ function ProductPage() {
                 <span className="inline-block bg-gold/20 text-ink px-2.5 py-1 text-[0.6rem] tracking-[0.2em] uppercase font-semibold mb-4">{product.tag}</span>
               )}
               <h1 className="font-serif text-3xl md:text-4xl">{product.name}</h1>
-              <div className="mt-2 flex items-center gap-3 text-sm text-muted-foreground">
-                <div className="flex items-center gap-0.5" aria-label={`Rated ${rating} out of 5`}>
-                  {[1,2,3,4,5].map((n) => (
-                    <span key={n} className={n <= Math.round(rating) ? "text-gold" : "text-muted-foreground/40"}>★</span>
-                  ))}
-                </div>
-                <span>{rating.toFixed(1)} · {reviews} reviews</span>
-              </div>
               <p className="mt-3 text-sm text-muted-foreground">{product.short}</p>
 
               <div className="mt-5 flex items-baseline gap-3">
@@ -213,18 +191,17 @@ function ProductPage() {
                 )}
               </div>
 
-              {/* Swatches */}
-              <div className="mt-6">
-                <p className="eyebrow mb-3">Colour · <span className="text-muted-foreground normal-case tracking-normal">{swatches.length} available</span></p>
-                <div className="flex flex-wrap gap-2">
-                  {swatches.map((c, i) => (
-                    <button key={i} onClick={() => setSwatch(i)}
-                      aria-label={`Colour option ${i + 1}`} aria-pressed={swatch === i}
-                      className={`h-8 w-8 rounded-full border-2 transition-all ${swatch === i ? "border-ink ring-2 ring-ink/20 ring-offset-2" : "border-border hover:border-ink"}`}
-                      style={{ backgroundColor: c }} />
-                  ))}
+              {colorNames.length > 0 && (
+                <div className="mt-6">
+                  <p className="eyebrow mb-3">Colour</p>
+                  <div className="flex flex-wrap gap-2">
+                    {colorNames.map((c, i) => (
+                      <button key={c} onClick={() => setSwatch(i)} aria-pressed={swatch === i}
+                        className={`h-10 px-3 border text-sm ${swatch === i ? "border-ink bg-ink text-white" : "border-border hover:border-ink"}`}>{c}</button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Sizes */}
               <div className="mt-6">
@@ -252,7 +229,7 @@ function ProductPage() {
                 </button>
               </div>
 
-              <a href={`https://wa.me/254725774398?text=${waMsg}`} target="_blank" rel="noopener noreferrer"
+              <a href={`https://wa.me/${settings.contact.whatsapp}?text=${waMsg}`} target="_blank" rel="noopener noreferrer"
                 className="mt-3 w-full inline-flex items-center justify-center gap-2 border border-success text-success h-[46px] text-[0.7rem] tracking-[0.22em] uppercase font-semibold hover:bg-success hover:text-white transition-colors">
                 <MessageCircle className="h-4 w-4" /> Order on WhatsApp
               </a>
@@ -289,25 +266,6 @@ function ProductPage() {
                 </section>
               )}
 
-              <section className="mt-10 border-t border-border pt-8">
-                <h2 className="eyebrow mb-4">Customer reviews · {rating.toFixed(1)}/5 ({reviews})</h2>
-                <div className="space-y-5">
-                  {[
-                    { name: "Amina W.", body: "Fits perfectly and holds beautifully. Delivery to Nairobi was next day." },
-                    { name: "Njeri M.", body: "The fabric is buttery soft. I'm ordering a second colour." },
-                    { name: "Faith O.", body: "Extended sizing that actually fits. Finally!" },
-                  ].map((r) => (
-                    <div key={r.name} className="text-sm">
-                      <div className="flex items-center gap-2">
-                        <div className="text-gold text-xs">★★★★★</div>
-                        <span className="font-medium">{r.name}</span>
-                        <span className="text-muted-foreground text-xs">· Verified buyer</span>
-                      </div>
-                      <p className="mt-1 text-foreground/80">{r.body}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
             </div>
           </div>
 
